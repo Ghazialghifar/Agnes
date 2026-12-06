@@ -51,3 +51,22 @@ jobs:
           name: nextjs-build
           path: .next/
           retention-days: 1
+
+  database:
+    # Applies every migration to a fresh local Supabase Postgres and runs the
+    # smoke test (fake data, rolled back).
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local database and apply migrations
+        run: supabase db start
+
+      - name: Smoke test
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/tests/smoke.sql
