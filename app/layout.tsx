@@ -18,8 +18,8 @@ const lora = Lora({
 
 export const metadata: Metadata = {
   title: {
-    default: "[Nama Psikolog], Psikolog | Konseling Online & Offline",
-    template: "%s — [Nama Psikolog]",
+    default: "Gusniar Octora Azhari, M.Psi., Psikolog | Konseling Online & Offline",
+    template: "%s — Gusniar Octora Azhari",
   },
   description:
     "Ruang aman untuk konseling individual secara online maupun tatap muka. Booking jadwal, pilih layanan, dan lakukan pembayaran secara mandiri.",
@@ -31,20 +31,22 @@ export const metadata: Metadata = {
     "terapi",
     "kesehatan mental",
     "psikolog Indonesia",
+    "Gusniar Octora Azhari",
+    "psikolog Agnes",
   ],
-  authors: [{ name: "[Nama Psikolog]" }],
-  creator: "[Nama Psikolog]",
+  authors: [{ name: "Gusniar Octora Azhari" }],
+  creator: "Gusniar Octora Azhari",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   alternates: { canonical: "/" },
   openGraph: {
-    title: "[Nama Psikolog], Psikolog | Konseling Online & Offline",
+    title: "Gusniar Octora Azhari, M.Psi., Psikolog | Konseling Online & Offline",
     description: "Ruang aman untuk konseling individual secara online maupun tatap muka.",
     url: "/",
-    siteName: "[Nama Brand]",
+    siteName: "Agnes Psychology",
     locale: "id_ID",
     type: "website",
   },
-  twitter: { card: "summary_large_image", title: "[Nama Psikolog], Psikolog", description: "Ruang aman untuk konseling individual." },
+  twitter: { card: "summary_large_image", title: "Gusniar Octora Azhari, M.Psi., Psikolog", description: "Ruang aman untuk konseling individual." },
   robots: { index: true, follow: true },
 };
 

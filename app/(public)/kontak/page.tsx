@@ -73,8 +73,8 @@ export default function KontakPage() {
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Instagram</p>
-                    <a href="[Link Instagram]" className="font-medium hover:underline">
-                      @[username]
+                    <a href="https://instagram.com/agnira_" className="font-medium hover:underline">
+                      @agnira_
                     </a>
                   </div>
                 </div>

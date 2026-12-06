@@ -22,8 +22,8 @@ const SERVICES = [
     shortDescription: "Sesi konseling individual secara tatap muka di ruang praktik.",
     description: "Sesi konseling individual secara tatap muka dalam ruang yang privat dan nyaman.",
     duration: 60,
-    price: 250000,
-    location: "[Alamat Praktik]",
+    price: 150000,
+    location: "Senin - Jumat, 09.00 - 11.00 & 13.00 - 16.00",
     terms: "Harap datang 5–10 menit sebelum sesi dimulai. Keterlambatan tidak menambah durasi sesi.",
   },
 ];

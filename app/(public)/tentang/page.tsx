@@ -10,32 +10,35 @@ export default function TentangPage() {
           
           <div className="mt-10 grid items-start gap-10 md:grid-cols-[280px_1fr]">
             <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-muted">
-              <div className="flex h-full items-center justify-center text-muted-foreground">
-                Foto Psikolog
-              </div>
+              <img 
+                src="https://ik.imagekit.io/bvy564cc0/Agnes.HEIC?updatedAt=1782791671705" 
+                alt="Gusniar Octora Azhari, M.Psi., Psikolog"
+                className="h-full w-full object-cover"
+              />
             </div>
             
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-2xl">[Nama Psikolog]</h2>
-                <p className="mt-1 text-muted-foreground">[S.Psi., M.Psi., Psikolog]</p>
+                <h2 className="font-serif text-2xl">Gusniar Octora Azhari</h2>
+                <p className="mt-1 text-muted-foreground">M.Psi., Psikolog</p>
               </div>
               
               <div className="prose-legal">
-                <p>
-                  [Deskripsi singkat tentang psikolog. Ganti melalui Dashboard → Pengaturan.]
+                <p className="italic text-lg">
+                  "Healing isn't becoming someone new, it's coming home to yourself."
                 </p>
                 <p>
-                  Saya percaya bahwa setiap orang memiliki kapasitas untuk bertumbuh dan menemukan
-                  jalan keluar dari kesulitan yang dihadapi. Peran saya adalah mendampingi dan
-                  membantu kamu memahami diri sendiri dengan lebih baik.
+                  Saya adalah psikolog yang berdedikasi untuk membantu individu menemukan ruang aman 
+                  dalam memahami diri dan menghadapi berbagai tantangan hidup. Dengan pendekatan 
+                  yang hangat dan tanpa penghakiman, saya mendampingi klien dalam perjalanan 
+                  menuju pemulihan dan pertumbuhan pribadi.
                 </p>
               </div>
               
               <div>
-                <h3 className="mb-3 font-semibold">Bidang yang dapat didampingi</h3>
+                <h3 className="mb-3 font-semibold">Bidang Spesialisasi</h3>
                 <ul className="flex flex-wrap gap-2">
-                  {["Hubungan", "Keluarga", "Pekerjaan", "Kecemasan", "Stres", "Self-esteem"].map((area) => (
+                  {["Kecemasan", "Depresi", "Gangguan penyesuaian", "Trauma dalam keluarga", "Konflik pasangan", "Gangguan emosional"].map((area) => (
                     <li key={area}>
                       <Badge variant="outline">{area}</Badge>
                     </li>
@@ -47,9 +50,10 @@ export default function TentangPage() {
           
           <Card className="mt-10">
             <CardContent className="p-6">
-              <h3 className="mb-4 font-semibold">Pendekatan</h3>
+              <h3 className="mb-4 font-semibold">Jadwal Praktik</h3>
               <p className="text-muted-foreground">
-                [Jelaskan pendekatan konseling yang digunakan. Ganti melalui Dashboard → Pengaturan.]
+                Senin s/d Jumat<br />
+                09.00 - 11.00 & 13.00 - 16.00
               </p>
             </CardContent>
           </Card>

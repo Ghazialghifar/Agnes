@@ -38,10 +38,10 @@ export function PublicFooter() {
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
             <Link href="/" className="font-serif text-xl font-semibold">
-              [Nama Brand]
+              Agnes Psychology
             </Link>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-              [Nama Psikolog], {`[S.Psi., M.Psi., Psikolog]`}. Konseling individual secara online dan offline dalam
+              Gusniar Octora Azhari, M.Psi., Psikolog. Konseling individual secara online dan offline dalam
               ruang yang aman, hangat, dan tanpa penghakiman.
             </p>
           </div>
@@ -67,29 +67,11 @@ export function PublicFooter() {
             <ul className="mt-3 space-y-3">
               <li>
                 <a
-                  href="mailto:[email@contoh.com]"
-                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-                >
-                  <Mail className="size-4" />
-                  [email@contoh.com]
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://wa.me/62xxxxxxxxxx"
-                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-                >
-                  <Phone className="size-4" />
-                  [Nomor WhatsApp]
-                </a>
-              </li>
-              <li>
-                <a
-                  href="[Link Instagram]"
+                  href="https://instagram.com/agnira_"
                   className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
                 >
                   <Instagram className="size-4" />
-                  Instagram
+                  @agnira_
                 </a>
               </li>
             </ul>
@@ -98,7 +80,7 @@ export function PublicFooter() {
 
         <div className="mt-10 border-t border-border/40 pt-6 text-center">
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} [Nama Brand]. Seluruh hak cipta dilindungi.
+            © {new Date().getFullYear()} Agnes Psychology. Seluruh hak cipta dilindungi.
           </p>
         </div>
       </div>

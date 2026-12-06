@@ -86,13 +86,13 @@ export default function HomePage() {
               <Badge variant="default" className="mb-4">
                 Psikolog
               </Badge>
-              <h2 className="font-serif text-2xl md:text-3xl">[Nama Psikolog]</h2>
-              <p className="mt-1 text-muted-foreground">[S.Psi., M.Psi., Psikolog]</p>
-              <p className="mt-5 leading-relaxed text-muted-foreground">
-                [Deskripsi singkat tentang psikolog. Ganti melalui Dashboard → Pengaturan.]
+              <h2 className="font-serif text-2xl md:text-3xl">Gusniar Octora Azhari</h2>
+              <p className="mt-1 text-muted-foreground">M.Psi., Psikolog</p>
+              <p className="mt-5 leading-relaxed text-muted-foreground italic">
+                "Healing isn't becoming someone new, it's coming home to yourself."
               </p>
               <ul className="mt-5 flex flex-wrap gap-2">
-                {["Hubungan", "Keluarga", "Stres", "Kecemasan"].map((area) => (
+                {["Kecemasan", "Depresi", "Gangguan penyesuaian", "Trauma keluarga", "Konflik pasangan"].map((area) => (
                   <li key={area}>
                     <Badge variant="outline">{area}</Badge>
                   </li>
@@ -107,9 +107,11 @@ export default function HomePage() {
             </div>
             <div className="order-1 md:order-2">
               <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-muted">
-                <div className="flex h-full items-center justify-center text-muted-foreground">
-                  Foto Psikolog
-                </div>
+                <img 
+                  src="https://ik.imagekit.io/bvy564cc0/Agnes.HEIC?updatedAt=1782791671705" 
+                  alt="Gusniar Octora Azhari, M.Psi., Psikolog"
+                  className="h-full w-full object-cover"
+                />
               </div>
             </div>
           </div>
@@ -137,7 +139,7 @@ export default function HomePage() {
               type="offline"
               title="Konseling Offline"
               description="Sesi konseling tatap muka dalam ruang yang privat dan nyaman."
-              price="Rp250.000"
+              price="Rp150.000"
               duration="60 menit"
             />
           </div>
