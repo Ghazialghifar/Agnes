@@ -15,7 +15,7 @@
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
-    "provision:psychologist": "node --experimental-strip-types scripts/provision-psychologist.ts"
+    "provision:psychologist": "node --env-file=.env.local --experimental-strip-types scripts/provision-psychologist.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.0",

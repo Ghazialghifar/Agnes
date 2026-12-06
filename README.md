@@ -60,8 +60,10 @@ cp .env.example .env.local
 5. **Buat akun psikolog pertama**
 
 ```bash
-pnpm run provision:psychologist
+pnpm run provision:psychologist -- psikolog@contoh.com "password-kuat-yang-panjang" "Nama Psikolog"
 ```
+
+Perintah ini membaca kredensial Supabase dari `.env.local` dan membuat satu akun staff dengan peran `psychologist`.
 
 6. **Jalankan development server**
 

@@ -308,8 +308,10 @@ Sebelum bisa login ke dashboard, Anda perlu membuat akun psikolog.
 ### 8.1 Jalankan Script Provision
 
 ```bash
-npm run provision:psychologist email@contoh.com Password123! "Dr. Nama Psikolog"
+npm run provision:psychologist -- email@contoh.com "Password-Yang-Kuat-123!" "Dr. Nama Psikolog"
 ```
+
+Tanda `--` penting: tanda tersebut meneruskan email, password, dan nama ke script. Script otomatis membaca kredensial Supabase dari file `.env.local`.
 
 Ganti:
 - `email@contoh.com` → email Anda
