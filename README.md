@@ -98,40 +98,36 @@ Buka [http://localhost:3000](http://localhost:3000).
 └── types/                 # TypeScript types
 ```
 
-## Fitur
+## Status fitur
 
-### Website Publik
-- Homepage dengan informasi psikolog
-- Halaman layanan dengan harga
-- FAQ
-- Halaman kontak
-- Halaman legal (privasi, syarat, kebijakan pembatalan)
+Status per 6 Desember 2026. "Berfungsi" berarti kode sudah lolos typecheck, lint, dan production build di CI; alur end-to-end dengan database sungguhan belum diuji.
 
-### Booking
-- Pemilihan layanan (online/offline)
-- Kalender ketersediaan real-time
-- Pemilihan slot waktu
-- Formulir identitas klien
-- Screening awal (intake)
-- Persetujuan kebijakan
-- Pembayaran via Midtrans
-- Konfirmasi otomatis email
+| Area | Status |
+|---|---|
+| Website publik (beranda, tentang, layanan, FAQ, kontak, legal) | Berfungsi. Identitas dari `config/site.ts`, harga dari tabel `services`. |
+| Booking: layanan, kalender slot, data diri, kategori, screening, persetujuan | Berfungsi. Validasi ulang di server (Zod), rate limit, honeypot, cek usia minimum. |
+| Penahanan slot & anti double booking | Berfungsi di database (`create_booking_hold` + exclusion constraint). |
+| Pembayaran | **Sementara via WhatsApp** (lihat bagian di bawah). Midtrans belum dipakai. |
+| Dashboard: ringkasan, daftar booking, detail + screening, konfirmasi bayar, batalkan | Berfungsi. Screening hanya terbaca oleh role `psychologist` (RLS). |
+| Email otomatis & pengingat (Resend) | Belum. Antrean `notifications` terisi tapi belum ada pengirim. |
+| Reschedule/cancel mandiri via tautan | Belum. Sementara lewat WhatsApp; fungsi database sudah ada. |
+| Dashboard: kalender, layanan & harga, jadwal kerja, laporan, pengaturan | Belum. Ubah sementara lewat Supabase Table Editor. |
+| Google Calendar / Meet | Belum. |
 
-### Dashboard Psikolog
-- Overview booking
-- Kalender konsultasi
-- Manajemen booking
-- Data klien dan screening
-- Pengaturan layanan & harga
-- Pengaturan jadwal
-- Laporan
+## Pembayaran sementara via WhatsApp
 
-### Keamanan
-- Row Level Security (RLS) di Supabase
-- Service role hanya di server
-- Validasi server-side dengan Zod
-- Signature verification webhook
-- Token untuk akses mandiri (reschedule/cancel)
+Alur saat ini:
+
+1. Klien memilih jadwal dan mengisi formulir. Server membuat booking berstatus `pending_payment` dan menahan slot selama `practice_settings.payment_expiry_minutes` (default 180 menit).
+2. Klien diarahkan ke WhatsApp dengan pesan terisi otomatis: nomor booking, nama, layanan, jadwal, biaya. **Isi screening tidak pernah dikirim ke WhatsApp.**
+3. Psikolog mengirim info rekening/QRIS lewat WhatsApp dan memeriksa transfer.
+4. Di **Dashboard → Booking & Screening → (booking) → Konfirmasi pembayaran diterima**. Booking menjadi `confirmed`.
+
+Catatan:
+- Konfirmasi memakai fungsi `apply_payment_status` yang sama dengan webhook Midtrans, jadi aman diklik dua kali.
+- Jika konfirmasi dilakukan setelah batas tahan slot, sistem tetap mengonfirmasi bila slot masih kosong. Bila slot sudah diambil orang lain, muncul peringatan "Perlu perhatian" di dashboard.
+- Set nomor WhatsApp di env `NEXT_PUBLIC_WHATSAPP_NUMBER` (format `62812...`). Tanpa nomor ini tombol WhatsApp disembunyikan dan klien diberi tahu untuk menyimpan nomor booking.
+- Untuk sapaan otomatis "Butuh Bantuan?", atur *greeting message* di WhatsApp Business: arahkan booking ke website dan minta klien tidak mengirim cerita detail lewat chat.
 
 ## Deployment
 
@@ -149,7 +145,9 @@ Buka [http://localhost:3000](http://localhost:3000).
 3. Update environment variables di Vercel
 4. Disable sign-up di Auth settings
 
-### Midtrans Production
+### Midtrans Production (belum aktif)
+
+Saat Midtrans siap, `app/api/bookings/route.ts` perlu kembali memanggil `createMidtransTransaction`. Webhook di `app/api/webhooks/midtrans` sudah ada.
 
 1. Verifikasi akun merchant
 2. Ganti `MIDTRANS_IS_PRODUCTION=true`
