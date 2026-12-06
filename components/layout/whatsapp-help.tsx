@@ -13,10 +13,11 @@ export function WhatsappHelp() {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-md transition-colors hover:bg-sage-800 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none sm:right-6 sm:bottom-6"
+      aria-label="Butuh bantuan? Chat WhatsApp"
+      className="fixed right-4 bottom-24 z-40 inline-flex items-center gap-2 rounded-full border border-foreground/80 bg-butter-100 p-3 text-sm font-semibold text-butter-800 shadow-[var(--shadow-pop)] transition-transform hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none md:right-6 md:bottom-6 md:px-4"
     >
       <MessageCircle className="size-5" aria-hidden />
-      Butuh Bantuan?
+      <span className="hidden md:inline">Butuh Bantuan?</span>
     </a>
   );
 }

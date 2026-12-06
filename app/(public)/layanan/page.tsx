@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MapPin, Video } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
 import { getActiveServices } from "@/lib/supabase/public";
-import { formatRupiah } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { ServiceCard } from "@/components/home/service-card";
 
 export const metadata: Metadata = {
-  title: "Layanan & Tarif",
-  description: "Konseling individual online dan offline: durasi, tarif, dan ketentuan layanan.",
+  title: "Layanan & Harga",
+  description:
+    "Konseling online (video call & chat), tatap muka di Bekasi, konseling pasangan & pranikah, dan seminar untuk sekolah & komunitas.",
   alternates: { canonical: "/layanan" },
 };
 
@@ -23,84 +20,45 @@ export default async function LayananPage() {
   return (
     <div className="py-10 md:py-14">
       <div className="container-page">
-        <div className="mx-auto max-w-3xl">
-          <h1 className="text-center font-serif text-3xl md:text-4xl">Layanan</h1>
-          <p className="mt-4 text-center text-muted-foreground">
-            Konseling individual secara online atau tatap muka, sesuai kebutuhanmu.
+        <div className="max-w-2xl">
+          <span className="sticker -rotate-1 bg-lilac-100 text-lilac-800">Harga transparan</span>
+          <h1 className="mt-3 font-serif text-4xl font-bold md:text-5xl">Layanan & harga</h1>
+          <p className="mt-3 text-muted-foreground">
+            Semua sesi bersifat rahasia. Jadwal diatur bersama lewat WhatsApp setelah kamu mengisi formulir.
           </p>
+        </div>
 
-          {!services ? (
-            <p className="mt-10 rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-              Informasi layanan sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.
+        {!services ? (
+          <p className="mt-10 rounded-3xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+            Info layanan sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.
+          </p>
+        ) : (
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {services.map((s) => (
+              <ServiceCard key={s.id} service={s} detailed />
+            ))}
+          </div>
+        )}
+
+        <div className="mt-10 grid gap-4 md:grid-cols-2">
+          <div className="rounded-3xl bg-mint-50 p-6">
+            <h2 className="font-serif text-lg font-bold">📍 Soal lokasi tatap muka</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {siteConfig.callName} belum punya kantor tetap. Sesi tatap muka dilakukan di area{" "}
+              {siteConfig.practiceAreas.join(" dan ")}, di tempat yang disepakati bersama supaya kamu nyaman dan privasimu
+              terjaga.
             </p>
-          ) : services.length === 0 ? (
-            <p className="mt-10 text-center text-sm text-muted-foreground">Belum ada layanan yang aktif saat ini.</p>
-          ) : (
-            <div className="mt-10 space-y-6">
-              {services.map((svc) => {
-                const location = svc.type === "offline" ? svc.location || siteConfig.practiceAddress : "";
-                return (
-                  <Card key={svc.id}>
-                    <CardContent className="p-6">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <Badge variant={svc.type}>{svc.type === "online" ? "Online" : "Offline"}</Badge>
-                          <h2 className="mt-2 text-xl font-semibold">{svc.name}</h2>
-                        </div>
-                        {svc.type === "online" ? (
-                          <Video className="size-6 text-dusty-600" aria-hidden />
-                        ) : (
-                          <MapPin className="size-6 text-sage-600" aria-hidden />
-                        )}
-                      </div>
-
-                      <p className="mt-4 leading-relaxed text-muted-foreground">{svc.description}</p>
-
-                      <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-3">
-                        <div>
-                          <dt className="text-muted-foreground">Durasi</dt>
-                          <dd className="font-medium">{svc.duration_minutes} menit</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground">Biaya</dt>
-                          <dd className="font-medium">{formatRupiah(svc.price)} / sesi</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground">{svc.type === "online" ? "Media" : "Lokasi"}</dt>
-                          <dd className="font-medium">
-                            {svc.type === "online"
-                              ? svc.meeting_platform || "Video meeting"
-                              : location || "Alamat dikirim setelah booking terkonfirmasi"}
-                          </dd>
-                        </div>
-                      </dl>
-
-                      {svc.terms && <p className="mt-4 text-sm text-muted-foreground">{svc.terms}</p>}
-
-                      <div className="mt-6 flex flex-wrap gap-3">
-                        <Button asChild>
-                          <Link href={`/booking?service=${svc.slug}`}>
-                            {svc.type === "online" ? "Pilih Konseling Online" : "Pilih Konseling Offline"}
-                          </Link>
-                        </Button>
-                        <Button asChild variant="outline">
-                          <Link href={`/booking?service=${svc.slug}`}>Lihat jadwal tersedia</Link>
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-
-          <p className="mt-8 text-center text-sm text-muted-foreground">
-            Ketentuan perubahan jadwal dan pembatalan ada di{" "}
-            <Link href="/kebijakan-pembatalan" className="underline underline-offset-2">
-              Kebijakan Pembatalan
-            </Link>
-            .
-          </p>
+          </div>
+          <div className="rounded-3xl bg-butter-50 p-6">
+            <h2 className="font-serif text-lg font-bold">🔁 Ganti jadwal & pembatalan</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Bisa diajukan lewat WhatsApp paling lambat 24 jam sebelum sesi. Detailnya ada di{" "}
+              <Link href="/kebijakan-pembatalan" className="text-primary underline underline-offset-2">
+                Kebijakan Pembatalan
+              </Link>
+              .
+            </p>
+          </div>
         </div>
       </div>
     </div>

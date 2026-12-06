@@ -12,7 +12,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 // Only pages that exist are listed. Add items here as modules are built.
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard },
-  { href: "/dashboard/booking", label: "Booking & Screening", icon: ClipboardList },
+  { href: "/dashboard/permintaan", label: "Permintaan Konsultasi", icon: ClipboardList },
 ];
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {

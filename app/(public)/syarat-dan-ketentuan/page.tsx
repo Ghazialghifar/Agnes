@@ -20,10 +20,10 @@ export default function SyaratKetentuanPage() {
 
             <h2>2. Booking dan Pembayaran</h2>
             <ul>
-              <li>Booking dilakukan melalui sistem online yang tersedia di website.</li>
-              <li>Setelah formulir dikirim, slot ditahan sementara dan informasi pembayaran diberikan melalui WhatsApp.</li>
-              <li>Booking terkonfirmasi setelah pembayaran diverifikasi oleh psikolog.</li>
-              <li>Jika pembayaran belum diterima sampai batas waktu tahan slot, slot dapat dilepas dan dipilih orang lain.</li>
+              <li>Pendaftaran dilakukan melalui formulir di website.</li>
+              <li>Setelah formulir dikirim, jadwal dan informasi pembayaran disepakati melalui WhatsApp.</li>
+              <li>Jadwal dianggap terkonfirmasi setelah pembayaran diverifikasi oleh psikolog.</li>
+              <li>Mengirim formulir belum berarti jadwal sudah pasti; jadwal mengikuti ketersediaan psikolog.</li>
               <li>Harga layanan dapat berubah dan akan diinformasikan melalui website.</li>
             </ul>
 

@@ -1,6 +1,7 @@
 import { PublicHeader } from "./public-header";
 import { PublicFooter } from "./public-footer";
 import { WhatsappHelp } from "./whatsapp-help";
+import { MobileNav } from "./mobile-nav";
 
 export function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -15,8 +16,11 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       <main id="konten" className="flex-1">
         {children}
       </main>
-      <PublicFooter />
+      <div className="pb-20 md:pb-0">
+        <PublicFooter />
+      </div>
       <WhatsappHelp />
+      <MobileNav />
     </div>
   );
 }

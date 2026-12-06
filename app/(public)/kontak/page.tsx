@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { InstagramIcon } from "@/components/icons/instagram";
 
 export const metadata: Metadata = {
-  title: "Kontak",
+  title: "Hubungi Kami",
   description: `Hubungi ${siteConfig.psychologistName} untuk pertanyaan seputar layanan konseling.`,
   alternates: { canonical: "/kontak" },
 };
@@ -46,7 +46,7 @@ export default function KontakPage() {
     <div className="py-10 md:py-14">
       <div className="container-page">
         <div className="mx-auto max-w-2xl">
-          <h1 className="text-center font-serif text-3xl md:text-4xl">Kontak</h1>
+          <h1 className="text-center font-serif text-4xl font-bold md:text-5xl">Hubungi kami</h1>
           <p className="mt-4 text-center text-muted-foreground">Ada pertanyaan atau kendala? Jangan ragu untuk menghubungi.</p>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -81,14 +81,13 @@ export default function KontakPage() {
             )}
           </div>
 
-          <div className="mt-8 rounded-2xl bg-muted p-6 text-center">
+          <div className="mt-8 rounded-3xl bg-butter-50 p-6 text-center">
             <p className="text-sm text-muted-foreground">
-              Untuk booking, pilih jadwal melalui website agar slot langsung tercatat dan tidak bentrok. Mohon tidak mengirim
-              cerita permasalahan secara detail lewat WhatsApp; ceritamu bisa diisi di formulir screening yang hanya dibaca
-              psikolog.
+              Untuk konsultasi, isi formulir di website dulu ya, supaya data dan ceritamu tersimpan aman. Mohon tidak mengirim
+              cerita permasalahan secara detail lewat WhatsApp; ceritamu cukup diisi di formulir yang hanya dibaca psikolog.
             </p>
             <Button asChild className="mt-4">
-              <Link href="/booking">Booking Konsultasi</Link>
+              <Link href="/booking">Mulai Konsultasi</Link>
             </Button>
           </div>
         </div>

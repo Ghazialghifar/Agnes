@@ -1,23 +1,17 @@
-import type { BookingStatus, PaymentStatus } from "@/types/database";
+import type { RequestStatus } from "@/types/database";
 
 type BadgeVariant = "default" | "online" | "offline" | "warning" | "destructive" | "neutral" | "outline";
 
-export const BOOKING_STATUS: Record<BookingStatus, { label: string; variant: BadgeVariant }> = {
-  pending_payment: { label: "Menunggu pembayaran", variant: "warning" },
-  confirmed: { label: "Terkonfirmasi", variant: "default" },
-  rescheduled: { label: "Dijadwalkan ulang", variant: "default" },
+export const REQUEST_STATUS: Record<RequestStatus, { label: string; variant: BadgeVariant }> = {
+  new: { label: "Baru", variant: "warning" },
+  contacted: { label: "Sudah dihubungi", variant: "online" },
+  scheduled: { label: "Terjadwal", variant: "default" },
   completed: { label: "Selesai", variant: "neutral" },
-  cancelled_by_client: { label: "Dibatalkan klien", variant: "destructive" },
-  cancelled_by_psychologist: { label: "Dibatalkan psikolog", variant: "destructive" },
-  expired: { label: "Kedaluwarsa", variant: "neutral" },
+  cancelled: { label: "Batal", variant: "destructive" },
 };
 
-export const PAYMENT_STATUS: Record<PaymentStatus, { label: string; variant: BadgeVariant }> = {
+export const REQUEST_PAYMENT: Record<"unpaid" | "paid" | "refunded", { label: string; variant: BadgeVariant }> = {
   unpaid: { label: "Belum bayar", variant: "warning" },
-  pending: { label: "Menunggu", variant: "warning" },
   paid: { label: "Lunas", variant: "default" },
-  failed: { label: "Gagal", variant: "destructive" },
-  expired: { label: "Kedaluwarsa", variant: "neutral" },
-  refund_pending: { label: "Perlu refund", variant: "destructive" },
-  refunded: { label: "Sudah direfund", variant: "neutral" },
+  refunded: { label: "Direfund", variant: "neutral" },
 };

@@ -3,41 +3,41 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { Menu, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { siteConfig } from "@/config/site";
+import { NAV_ITEMS, siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Beranda" },
-  { href: "/tentang", label: "Tentang" },
-  { href: "/layanan", label: "Layanan" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/kontak", label: "Kontak" },
-];
+export function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
 
 export function PublicHeader() {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
-      <nav className="container-page flex h-16 items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="font-serif text-xl font-semibold tracking-tight">{siteConfig.brandName}</span>
+    <header className="sticky top-0 z-40 w-full border-b border-border/50 bg-background/85 backdrop-blur-md">
+      <nav aria-label="Utama" className="container-page flex h-16 items-center justify-between gap-3">
+        <Link href="/" className="flex items-center gap-2">
+          <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-mint-100 text-mint-800">
+            <Sparkles className="size-4" />
+          </span>
+          <span className="font-serif text-lg font-bold tracking-tight">{siteConfig.brandName}</span>
         </Link>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-1 lg:flex">
           {NAV_ITEMS.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
+                aria-current={isActive(pathname, item.href) ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                  (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href))
-                    ? "bg-sage-100 text-sage-800"
+                  "rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+                  isActive(pathname, item.href)
+                    ? "bg-mint-100 text-mint-800"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
@@ -47,42 +47,47 @@ export function PublicHeader() {
           ))}
         </ul>
 
-        <div className="flex items-center gap-3">
-          <Button asChild size="sm" className="hidden sm:inline-flex">
-            <Link href="/booking">Booking Konsultasi</Link>
+        <div className="flex items-center gap-2">
+          <Button asChild size="sm">
+            <Link href="/booking">Mulai Konsultasi</Link>
           </Button>
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="Menu" className="md:hidden">
+              <Button variant="ghost" size="icon-sm" aria-label="Buka menu" className="lg:hidden">
                 <Menu />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[280px]">
+            <SheetContent side="right" className="w-[300px]">
               <SheetHeader>
                 <SheetTitle className="font-serif text-lg">{siteConfig.brandName}</SheetTitle>
               </SheetHeader>
-              <ul className="mt-6 flex flex-col gap-1">
+              <ul className="mt-4 flex flex-col gap-1 px-2">
                 {NAV_ITEMS.map((item) => (
                   <li key={item.href}>
                     <Link
                       href={item.href}
                       onClick={() => setOpen(false)}
+                      aria-current={isActive(pathname, item.href) ? "page" : undefined}
                       className={cn(
-                        "block rounded-lg px-4 py-3 text-[15px] font-medium transition-colors",
-                        (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href))
-                          ? "bg-sage-100 text-sage-800"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                        "block rounded-2xl px-4 py-3 text-[15px] font-medium transition-colors",
+                        isActive(pathname, item.href)
+                          ? "bg-mint-100 text-mint-800"
+                          : "text-foreground/80 hover:bg-muted hover:text-foreground",
                       )}
                     >
                       {item.label}
                     </Link>
                   </li>
                 ))}
-                <li className="mt-4">
-                  <Button asChild className="w-full" onClick={() => setOpen(false)}>
-                    <Link href="/booking">Booking Konsultasi</Link>
-                  </Button>
+                <li className="mt-3">
+                  <Link
+                    href="/seminar"
+                    onClick={() => setOpen(false)}
+                    className="block rounded-2xl px-4 py-3 text-[15px] font-medium text-foreground/80 hover:bg-muted"
+                  >
+                    Undang Seminar
+                  </Link>
                 </li>
               </ul>
             </SheetContent>

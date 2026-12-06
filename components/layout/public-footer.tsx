@@ -6,11 +6,13 @@ import { HELP_WHATSAPP_MESSAGE } from "@/lib/booking/whatsapp";
 import { InstagramIcon } from "@/components/icons/instagram";
 
 const FOOTER_NAV = [
-  { href: "/tentang", label: "Tentang" },
-  { href: "/layanan", label: "Layanan" },
-  { href: "/booking", label: "Booking Konsultasi" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/kontak", label: "Kontak" },
+  { href: "/tentang", label: "Profil Psikolog" },
+  { href: "/layanan", label: "Layanan & Harga" },
+  { href: "/booking", label: "Mulai Konsultasi" },
+  { href: "/seminar", label: "Undang Seminar" },
+  { href: "/ruang-jeda", label: "Ruang Jeda" },
+  { href: "/faq", label: "Tanya Jawab" },
+  { href: "/kontak", label: "Hubungi Kami" },
 ];
 
 const LEGAL_NAV = [
@@ -24,11 +26,11 @@ export function PublicFooter() {
   const wa = whatsappLink(HELP_WHATSAPP_MESSAGE);
 
   return (
-    <footer className="border-t border-border/40 bg-cream">
+    <footer className="border-t border-border/50 bg-mint-50">
       <div className="container-page py-12">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
-            <Link href="/" className="font-serif text-xl font-semibold">
+            <Link href="/" className="font-serif text-xl font-bold">
               {siteConfig.brandName}
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">

@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { siteConfig } from "@/config/site";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PsychologistPhoto } from "@/components/home/psychologist-photo";
 
 export const metadata: Metadata = {
-  title: "Tentang",
+  title: "Profil Psikolog",
   description: `Kenal lebih dekat dengan ${siteConfig.psychologistName}, ${siteConfig.psychologistTitle}.`,
   alternates: { canonical: "/tentang" },
 };
@@ -27,19 +26,22 @@ export default function TentangPage() {
     <div className="py-10 md:py-14">
       <div className="container-page">
         <div className="mx-auto max-w-4xl">
-          <h1 className="sr-only">Tentang {s.psychologistName}</h1>
+          <span className="sticker -rotate-1 bg-peach-100 text-peach-800">Profil psikolog</span>
+          <h1 className="sr-only">Profil {s.psychologistName}</h1>
 
-          <div className="grid items-start gap-10 md:grid-cols-[300px_1fr]">
-            <PsychologistPhoto priority />
+          <div className="mt-6 grid items-start gap-10 md:grid-cols-[300px_1fr]">
+            <PsychologistPhoto priority className="rounded-[2rem] border-2 border-foreground/90 shadow-[6px_6px_0_0_var(--foreground)]" />
 
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-3xl">{s.psychologistName}</h2>
-                <p className="mt-1 text-muted-foreground">{s.psychologistTitle}</p>
+                <h2 className="font-serif text-3xl font-bold md:text-4xl">{s.psychologistName}</h2>
+                <p className="mt-1 text-muted-foreground">
+                  {s.psychologistTitle} · dipanggil {s.callName}
+                </p>
                 {s.licenseNumber && <p className="mt-1 text-sm text-muted-foreground">Izin praktik: {s.licenseNumber}</p>}
               </div>
 
-              <blockquote className="font-serif text-xl leading-relaxed text-sage-800 italic">“{s.philosophy}”</blockquote>
+              <blockquote className="rounded-3xl bg-mint-50 p-5 font-serif text-xl leading-snug font-semibold text-mint-800">“{s.philosophy}”</blockquote>
 
               {s.intro && <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{s.intro}</p>}
 
@@ -48,7 +50,7 @@ export default function TentangPage() {
                 <ul className="flex flex-wrap gap-2">
                   {s.focusAreas.map((area) => (
                     <li key={area}>
-                      <Badge variant="outline">{area}</Badge>
+                      <span className="rounded-full bg-lilac-100 px-3 py-1.5 text-sm font-medium text-lilac-800">{area}</span>
                     </li>
                   ))}
                 </ul>
@@ -73,10 +75,10 @@ export default function TentangPage() {
           )}
 
           <section className="mt-12">
-            <h3 className="mb-4 text-center font-serif text-2xl">Nilai yang saya pegang</h3>
+            <h3 className="mb-4 text-center font-serif text-2xl font-bold">Yang selalu dijaga di setiap sesi</h3>
             <ul className="grid gap-4 sm:grid-cols-2">
               {VALUES.map((v) => (
-                <li key={v.title} className="rounded-2xl border bg-card p-5">
+                <li key={v.title} className="rounded-3xl border bg-card p-5">
                   <p className="font-medium">{v.title}</p>
                   <p className="mt-1 text-sm text-muted-foreground">{v.desc}</p>
                 </li>
@@ -86,7 +88,7 @@ export default function TentangPage() {
 
           <div className="mt-12 text-center">
             <Button asChild size="lg">
-              <Link href="/booking">Booking Konsultasi</Link>
+              <Link href="/booking">Mulai Konsultasi</Link>
             </Button>
           </div>
         </div>

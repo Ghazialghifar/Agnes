@@ -1,46 +1,52 @@
 export const FAQ_ITEMS: { question: string; answer: string }[] = [
   {
-    question: "Berapa lama durasi sesi?",
-    answer: "Satu sesi konseling berlangsung sekitar 60 menit.",
+    question: "Gimana cara daftar konsultasi?",
+    answer:
+      "Buka Mulai Konsultasi, pilih layanan, isi data diri dan cerita singkat, lalu setujui kebijakan layanan. Setelah itu kamu diarahkan ke WhatsApp untuk mencocokkan jadwal dan info pembayaran.",
   },
   {
-    question: "Berapa biaya konsultasi?",
+    question: "Berapa biayanya?",
     answer:
-      "Biaya tiap layanan tercantum di halaman Layanan dan ditampilkan lagi sebelum kamu mengirim booking, jadi kamu selalu tahu jumlah akhirnya.",
+      "Semua harga tercantum di halaman Layanan & Harga dan muncul lagi sebelum kamu mengirim formulir. Konseling pasangan berupa paket 3 sesi, dengan pilihan tambahan tes kepribadian.",
   },
   {
-    question: "Kapan jadwal tersedia?",
+    question: "Kapan jadwalnya?",
     answer:
-      "Jadwal yang masih kosong bisa dilihat langsung di halaman Booking. Slot yang sudah dipesan atau sedang ditahan orang lain tidak akan ditampilkan.",
+      "Jadwal dicocokkan langsung lewat WhatsApp setelah kamu mengisi formulir. Kamu bisa menuliskan waktu yang biasanya cocok (misalnya malam atau akhir pekan) di formulir.",
   },
   {
-    question: "Bagaimana cara booking?",
+    question: "Konseling chat itu gimana?",
     answer:
-      "Pilih layanan, pilih tanggal dan jam, isi data diri dan screening awal, lalu setujui kebijakan layanan. Setelah itu kamu diarahkan ke WhatsApp untuk informasi pembayaran. Booking terkonfirmasi setelah pembayaran diverifikasi.",
+      "Sesi konseling lewat chat selama 1 jam pada waktu yang disepakati. Cocok kalau kamu lebih nyaman menulis atau belum siap video call.",
   },
   {
-    question: "Apakah harus menghubungi WhatsApp?",
+    question: "Konseling tatap muka di mana?",
     answer:
-      "Untuk sementara, pembayaran dilakukan melalui WhatsApp. Pemilihan jadwal dan pengisian data tetap dilakukan di website agar jadwal tidak bentrok. Pesan WhatsApp hanya berisi data booking, tanpa isi ceritamu.",
+      "Belum ada kantor tetap. Sesi tatap muka dilakukan di area Kota Bekasi atau Kabupaten Bekasi, di lokasi yang disepakati bersama supaya kamu tetap nyaman dan privasimu terjaga.",
   },
   {
-    question: "Bagaimana mengubah jadwal?",
+    question: "Konseling pasangan isinya apa?",
     answer:
-      "Perubahan jadwal dapat diajukan paling lambat 24 jam sebelum sesi melalui WhatsApp, dengan menyebutkan nomor booking. Jadwal pengganti mengikuti slot yang masih tersedia.",
+      "Paket 3 sesi di hari yang berbeda: sesi individual bersama istri, sesi individual bersama suami, lalu sesi bersama sebagai pasangan. Tersedia tambahan tes kepribadian (MCMI) khusus pasangan pranikah atau usia pernikahan maksimal 2 tahun.",
   },
   {
-    question: "Bagaimana membatalkan sesi?",
+    question: "Bisa undang untuk seminar?",
     answer:
-      "Pembatalan dapat diajukan paling lambat 24 jam sebelum sesi melalui WhatsApp dengan menyebutkan nomor booking. Ketentuan pengembalian dana mengikuti Kebijakan Pembatalan.",
+      "Bisa, untuk sekolah dan komunitas dengan topik kesehatan mental, parenting, pendidikan, dan pengembangan diri. Saat ini belum menerima undangan dari perusahaan. Ajukan lewat halaman Undang Seminar.",
   },
   {
-    question: "Apakah informasi saya rahasia?",
+    question: "Gimana kalau mau ganti jadwal atau batal?",
     answer:
-      "Informasi screening hanya dapat dibaca oleh psikolog dan tidak dikirim lewat WhatsApp maupun email. Kerahasiaan dijaga sesuai kode etik psikologi, dengan pengecualian terbatas bila ada risiko keselamatan serius atau kewajiban hukum. Detailnya ada di Kebijakan Privasi.",
+      "Ajukan lewat WhatsApp paling lambat 24 jam sebelum sesi dengan menyebutkan nomor pendaftaranmu. Ketentuan pengembalian dana ada di Kebijakan Pembatalan.",
   },
   {
-    question: "Apakah layanan ini dapat digunakan dalam keadaan darurat?",
+    question: "Ceritaku aman nggak?",
     answer:
-      "Tidak. Formulir dan pesan tidak dipantau secara real-time. Jika kamu atau orang lain dalam bahaya, segera hubungi 112 atau datang ke IGD rumah sakit terdekat.",
+      "Jawaban formulir hanya bisa dibaca psikolog dan tidak dikirim lewat WhatsApp maupun email. Kerahasiaan dijaga sesuai kode etik psikologi, dengan pengecualian terbatas bila ada risiko keselamatan serius atau kewajiban hukum. Detailnya ada di Kebijakan Privasi.",
+  },
+  {
+    question: "Bisa dipakai saat darurat?",
+    answer:
+      "Tidak. Formulir dan pesan tidak dipantau real-time. Kalau kamu atau orang lain dalam bahaya, segera hubungi 112 atau datang ke IGD rumah sakit terdekat.",
   },
 ];

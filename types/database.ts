@@ -142,6 +142,12 @@ export type Database = {
           active: boolean;
           sort_order: number;
           created_at: string;
+          delivery: "video" | "chat" | "offline" | "flexible";
+          price_unit: string;
+          session_count: number;
+          highlights: Json;
+          addons: Json;
+          request_flow: "counseling" | "seminar";
           updated_at: string;
         };
         Insert: {
@@ -255,6 +261,42 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      consultation_requests: {
+        Row: {
+          id: string;
+          request_number: string;
+          client_id: string;
+          service_id: string;
+          service_name: string;
+          service_delivery: string;
+          base_price: number;
+          addons: Json;
+          amount: number;
+          client_name: string;
+          client_email: string;
+          client_phone: string;
+          relationship_status: "pranikah" | "menikah_maks_2_tahun" | "menikah_lebih_2_tahun" | null;
+          preferred_area: "kota_bekasi" | "kabupaten_bekasi" | "diskusikan" | null;
+          preferred_times: string[];
+          preferred_note: string | null;
+          status: RequestStatus;
+          payment_status: "unpaid" | "paid" | "refunded";
+          scheduled_at: string | null;
+          paid_at: string | null;
+          admin_note: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: {
+          status?: RequestStatus;
+          payment_status?: "unpaid" | "paid" | "refunded";
+          scheduled_at?: string | null;
+          paid_at?: string | null;
+          admin_note?: string | null;
+        };
+        Relationships: [];
+      };
       bookings: {
         Row: {
           id: string;
@@ -335,7 +377,8 @@ export type Database = {
       intake_responses: {
         Row: {
           id: string;
-          booking_id: string;
+          booking_id: string | null;
+          request_id: string | null;
           client_id: string;
           consultation_categories: string[];
           other_category: string | null;
@@ -488,6 +531,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      create_consultation_request: {
+        Args: { p_service_id: string; p_client: Json; p_intake: Json; p_request: Json };
+        Returns: Json;
+      };
       cancel_booking: {
         Args: {
           p_booking_id: string;
@@ -546,3 +593,6 @@ export type ServiceType = Database["public"]["Enums"]["service_type"];
 export type BookingStatus = Database["public"]["Enums"]["booking_status"];
 export type PaymentStatus = Database["public"]["Enums"]["payment_status"];
 export type StaffRole = Database["public"]["Enums"]["staff_role"];
+
+export type RequestStatus = "new" | "contacted" | "scheduled" | "completed" | "cancelled";
+export type ConsultationRequestsRow = Database["public"]["Tables"]["consultation_requests"]["Row"];

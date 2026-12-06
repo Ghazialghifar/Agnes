@@ -3,6 +3,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/types/database";
+import { SERVICE_COLUMNS, toCatalogService, type CatalogService } from "@/lib/services/catalog";
 
 /**
  * Cookie-less anon client for public, read-only data (services, practice
@@ -19,29 +20,15 @@ export function createPublicClient() {
   });
 }
 
-export type PublicService = {
-  id: string;
-  slug: string;
-  name: string;
-  type: "online" | "offline";
-  short_description: string;
-  description: string;
-  duration_minutes: number;
-  price: number;
-  meeting_platform: string | null;
-  location: string | null;
-  terms: string;
-};
-
 /** Active services ordered for display, or null if the database is unavailable. */
-export async function getActiveServices(): Promise<PublicService[] | null> {
+export async function getActiveServices(): Promise<CatalogService[] | null> {
   const supabase = createPublicClient();
   if (!supabase) return null;
   const { data, error } = await supabase
     .from("services")
-    .select("id, slug, name, type, short_description, description, duration_minutes, price, meeting_platform, location, terms")
+    .select(SERVICE_COLUMNS)
     .eq("active", true)
     .order("sort_order", { ascending: true });
-  if (error) return null;
-  return data;
+  if (error || !data) return null;
+  return data.map(toCatalogService);
 }

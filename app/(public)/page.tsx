@@ -1,23 +1,32 @@
 import Link from "next/link";
-import { CalendarCheck, ChevronRight, Clock, MapPin, Video } from "lucide-react";
+import { ArrowRight, Leaf, Lock, MessageCircleHeart, Sparkles } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
 import { getActiveServices } from "@/lib/supabase/public";
-import { formatRupiah } from "@/lib/utils";
 import { FAQ_ITEMS } from "@/lib/content/faq";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { PsychologistPhoto } from "@/components/home/psychologist-photo";
+import { ServiceCard } from "@/components/home/service-card";
 
 export const revalidate = 300;
 
+const CONCERNS = [
+  "overthinking tiap malam",
+  "capek tapi nggak tahu kenapa",
+  "hubungan lagi nggak baik-baik aja",
+  "quarter life crisis",
+  "insecure sama diri sendiri",
+  "tekanan kuliah & kerja",
+  "konflik sama keluarga",
+  "susah percaya orang lagi",
+];
+
 const STEPS = [
-  { title: "Pilih layanan", desc: "Konseling online atau tatap muka." },
-  { title: "Pilih tanggal dan jam", desc: "Hanya slot yang masih kosong yang ditampilkan." },
-  { title: "Isi data diri dan screening awal", desc: "Ceritakan secukupnya, sesuai kenyamananmu." },
-  { title: "Bayar dan terima konfirmasi", desc: "Informasi pembayaran dikirim lewat WhatsApp, lalu booking dikonfirmasi." },
+  { emoji: "🌿", title: "Pilih layanan", desc: "Video call, chat, tatap muka, atau konseling pasangan." },
+  { emoji: "🪪", title: "Kenalan singkat", desc: "Isi data diri yang dibutuhkan saja." },
+  { emoji: "💭", title: "Cerita secukupnya", desc: "Gambaran awal yang hanya dibaca psikolog." },
+  { emoji: "💬", title: "Atur jadwal di WhatsApp", desc: "Cocokkan waktu dan pembayaran, lalu sesi dimulai." },
 ];
 
 export default async function HomePage() {
@@ -26,113 +35,117 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-cream py-16 md:py-24">
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-40">
-          <div className="absolute -top-24 -left-24 size-96 rounded-full bg-sage-200 blur-3xl" />
-          <div className="absolute -right-24 -bottom-24 size-96 rounded-full bg-dusty-100 blur-3xl" />
+      <section className="relative overflow-hidden pt-8 pb-14 md:pt-16 md:pb-24">
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-32 -left-24 size-96 animate-float-slow rounded-full bg-mint-100 blur-3xl" />
+          <div className="absolute top-20 -right-24 size-96 animate-float rounded-full bg-lilac-100 blur-3xl" />
+          <div className="absolute -bottom-32 left-1/3 size-80 animate-float-slow rounded-full bg-peach-100 blur-3xl" />
         </div>
-        <div className="container-page relative grid items-center gap-10 md:grid-cols-[1.2fr_1fr] md:gap-14">
+
+        <div className="container-page relative grid items-center gap-10 md:grid-cols-[1.15fr_1fr] md:gap-14">
           <div>
-            <p className="text-sm font-medium tracking-wide text-sage-800">
-              {siteConfig.psychologistName}, {siteConfig.psychologistTitle}
-            </p>
-            <h1 className="mt-3 font-serif text-4xl leading-tight md:text-5xl">{siteConfig.tagline}</h1>
+            <span className="sticker -rotate-2 bg-butter-100 text-butter-800">
+              <Sparkles className="size-3.5" aria-hidden /> Ngobrol langsung dengan psikolog, bukan bot
+            </span>
+            <h1 className="mt-5 font-serif text-[2.6rem] leading-[1.05] font-bold md:text-6xl">
+              Nggak apa-apa kok, <span className="relative whitespace-nowrap text-primary">nggak baik-baik aja.</span>
+            </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              Tidak semua hal harus kamu hadapi sendirian. Temukan ruang untuk bercerita, memahami diri, dan melangkah sesuai
-              ritmemu.
+              Ruang aman buat cerita, memahami diri, dan bertumbuh sesuai ritmemu. Bareng {siteConfig.callName} (
+              {siteConfig.psychologistName}, {siteConfig.psychologistTitle}).
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
-                <Link href="/booking">Booking Konsultasi</Link>
+                <Link href="/booking">
+                  Mulai Konsultasi <ArrowRight className="size-4" />
+                </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/booking">Lihat Jadwal Tersedia</Link>
+                <Link href="/ruang-jeda">
+                  <Leaf className="size-4" /> Coba Ruang Jeda dulu
+                </Link>
               </Button>
             </div>
+            <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
+              <Lock className="size-4" aria-hidden /> Ceritamu hanya dibaca psikolog. Tanpa penghakiman.
+            </p>
           </div>
-          <PsychologistPhoto priority className="mx-auto w-full max-w-sm md:max-w-none" />
+
+          <div className="relative mx-auto w-full max-w-sm md:max-w-none">
+            <PsychologistPhoto priority className="rounded-[2.5rem] border-2 border-foreground/90 shadow-[6px_6px_0_0_var(--foreground)]" />
+            <span className="sticker absolute -bottom-4 -left-2 rotate-3 bg-mint-100 text-mint-800 md:-left-6">
+              🌱 Online & tatap muka
+            </span>
+            <span className="sticker absolute -top-3 -right-1 -rotate-6 bg-lilac-100 text-lilac-800">💬 Bisa via chat</span>
+          </div>
         </div>
       </section>
 
-      {/* Trust */}
-      <section className="border-b border-border/40 py-12">
-        <ul className="container-page grid gap-6 sm:grid-cols-3">
-          <TrustItem icon={Video} tone="bg-dusty-100 text-dusty-600" title="Online & offline" desc="Pilih sesuai kenyamananmu" />
-          <TrustItem icon={Clock} tone="bg-sage-100 text-sage-600" title="Sekitar 60 menit per sesi" desc="Durasi konseling standar" />
-          <TrustItem
-            icon={CalendarCheck}
-            tone="bg-earth-100 text-earth-500"
-            title="Jadwal langsung terlihat"
-            desc="Pilih slot kosong tanpa perlu tanya dulu"
-          />
-        </ul>
-      </section>
-
-      {/* Psychologist intro */}
-      <section className="py-16 md:py-20">
-        <div className="container-page max-w-3xl text-center">
-          <Badge className="mb-4">Psikolog</Badge>
-          <h2 className="font-serif text-2xl md:text-3xl">{siteConfig.psychologistName}</h2>
-          <p className="mt-1 text-muted-foreground">{siteConfig.psychologistTitle}</p>
-          <blockquote className="mt-6 font-serif text-xl leading-relaxed text-sage-800 italic">
-            “{siteConfig.philosophy}”
-          </blockquote>
-          <ul className="mt-6 flex flex-wrap justify-center gap-2" aria-label="Bidang yang didampingi">
-            {siteConfig.focusAreas.map((area) => (
-              <li key={area}>
-                <Badge variant="outline">{area}</Badge>
+      {/* Concerns marquee */}
+      <section aria-label="Hal yang sering diceritakan" className="border-y border-foreground/10 bg-foreground py-4 text-background">
+        <div className="flex overflow-hidden">
+          <ul className="flex shrink-0 animate-marquee gap-8 pr-8 whitespace-nowrap motion-reduce:animate-none">
+            {[...CONCERNS, ...CONCERNS].map((c, i) => (
+              <li key={i} aria-hidden={i >= CONCERNS.length} className="font-serif text-lg font-semibold">
+                ✦ {c}
               </li>
             ))}
           </ul>
-          <Button asChild variant="outline" className="mt-8">
-            <Link href="/tentang">
-              Kenal Lebih Dekat
-              <ChevronRight className="size-4" />
-            </Link>
-          </Button>
+        </div>
+      </section>
+
+      {/* Ruang Jeda teaser */}
+      <section className="py-14 md:py-20">
+        <div className="container-page">
+          <div className="grid items-center gap-8 rounded-[2.5rem] bg-lilac-50 p-7 md:grid-cols-[1.2fr_1fr] md:p-12">
+            <div>
+              <span className="sticker rotate-1 bg-card">✨ Fitur khusus</span>
+              <h2 className="mt-4 font-serif text-3xl font-bold md:text-4xl">Lagi ngerasa apa hari ini?</h2>
+              <p className="mt-3 text-muted-foreground">
+                Coba <strong className="text-foreground">Ruang Jeda</strong>: check-in perasaan 1 menit. Pilih emosimu, dapat
+                penjelasan singkat kenapa itu wajar, lalu latihan kecil yang cocok, dari napas 4-2-6 sampai grounding 5-4-3-2-1.
+                Tanpa login, tanpa disimpan.
+              </p>
+              <Button asChild className="mt-6">
+                <Link href="/ruang-jeda">Masuk Ruang Jeda</Link>
+              </Button>
+            </div>
+            <ul className="grid grid-cols-4 gap-2 text-center text-3xl" aria-hidden>
+              {["😰", "🌀", "🌧️", "🫠", "😤", "🫥", "🫂", "🙂"].map((e) => (
+                <li key={e} className="flex aspect-square items-center justify-center rounded-2xl bg-card shadow-soft">
+                  {e}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
       {/* Services */}
-      <section className="border-t border-border/40 bg-cream py-16">
+      <section className="pb-14 md:pb-20">
         <div className="container-page">
-          <div className="mx-auto max-w-xl text-center">
-            <h2 className="font-serif text-2xl md:text-3xl">Layanan</h2>
-            <p className="mt-3 text-muted-foreground">Konseling individual secara online atau tatap muka.</p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-3xl font-bold md:text-4xl">Layanan & harga</h2>
+              <p className="mt-2 text-muted-foreground">Transparan dari awal. Pilih yang paling cocok buat kamu.</p>
+            </div>
+            <Button asChild variant="link">
+              <Link href="/layanan">Lihat detail semua layanan</Link>
+            </Button>
           </div>
           {services && services.length > 0 ? (
-            <div className="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
-              {services.map((svc) => (
-                <Card key={svc.id}>
-                  <CardContent className="flex h-full flex-col p-6">
-                    <div className="flex items-start justify-between">
-                      <Badge variant={svc.type}>{svc.type === "online" ? "Online" : "Offline"}</Badge>
-                      {svc.type === "online" ? (
-                        <Video className="size-5 text-dusty-600" aria-hidden />
-                      ) : (
-                        <MapPin className="size-5 text-sage-600" aria-hidden />
-                      )}
-                    </div>
-                    <h3 className="mt-3 text-lg font-semibold">{svc.name}</h3>
-                    <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{svc.description}</p>
-                    <p className="mt-4">
-                      <span className="text-xl font-semibold">{formatRupiah(svc.price)}</span>
-                      <span className="text-sm text-muted-foreground"> / {svc.duration_minutes} menit</span>
-                    </p>
-                    <Button asChild className="mt-5 w-full">
-                      <Link href={`/booking?service=${svc.slug}`}>
-                        {svc.type === "online" ? "Pilih Konseling Online" : "Pilih Konseling Offline"}
-                      </Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+            <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+              {services.map((s) => (
+                <div key={s.id} className="w-[82%] shrink-0 snap-start sm:w-auto">
+                  <ServiceCard service={s} />
+                </div>
               ))}
             </div>
           ) : (
-            <p className="mt-10 text-center text-sm text-muted-foreground">
-              Informasi layanan sedang tidak dapat dimuat.{" "}
+            <p className="mt-8 text-sm text-muted-foreground">
+              Info layanan sedang tidak dapat dimuat.{" "}
               <Link href="/layanan" className="underline">
-                Coba buka halaman layanan
+                Coba buka halaman Layanan & Harga
               </Link>
               .
             </p>
@@ -141,28 +154,53 @@ export default async function HomePage() {
       </section>
 
       {/* How it works */}
-      <section className="py-16 md:py-20">
+      <section className="bg-mint-50 py-14 md:py-20">
         <div className="container-page">
-          <h2 className="text-center font-serif text-2xl md:text-3xl">Cara Booking</h2>
-          <ol className="mx-auto mt-10 grid max-w-4xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((item, i) => (
-              <li key={item.title} className="rounded-2xl border bg-card p-5">
-                <span className="flex size-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-                  {i + 1}
-                </span>
-                <p className="mt-3 font-medium">{item.title}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{item.desc}</p>
+          <h2 className="font-serif text-3xl font-bold md:text-4xl">Cara mulai, cuma 4 langkah</h2>
+          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="rounded-3xl border border-border/70 bg-card p-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-3xl" aria-hidden>
+                    {s.emoji}
+                  </span>
+                  <span className="font-serif text-4xl font-bold text-mint-200">0{i + 1}</span>
+                </div>
+                <p className="mt-3 font-semibold">{s.title}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
+      {/* Psychologist */}
+      <section className="py-14 md:py-20">
+        <div className="container-page max-w-3xl text-center">
+          <span className="sticker -rotate-1 bg-peach-100 text-peach-800">Kenalan dulu</span>
+          <h2 className="mt-4 font-serif text-3xl font-bold md:text-4xl">{siteConfig.psychologistName}</h2>
+          <p className="mt-1 text-muted-foreground">
+            {siteConfig.psychologistTitle} · dipanggil {siteConfig.callName}
+          </p>
+          <blockquote className="mt-6 font-serif text-2xl leading-snug font-semibold text-mint-800">“{siteConfig.philosophy}”</blockquote>
+          <ul className="mt-6 flex flex-wrap justify-center gap-2" aria-label="Bidang yang didampingi">
+            {siteConfig.focusAreas.map((a) => (
+              <li key={a} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm">
+                {a}
+              </li>
+            ))}
+          </ul>
+          <Button asChild variant="outline" className="mt-8">
+            <Link href="/tentang">Lihat profil psikolog</Link>
+          </Button>
+        </div>
+      </section>
+
       {/* FAQ preview */}
-      <section className="border-t border-border/40 py-16">
+      <section className="pb-14 md:pb-20">
         <div className="container-page max-w-2xl">
-          <h2 className="text-center font-serif text-2xl md:text-3xl">Pertanyaan Umum</h2>
-          <Accordion type="single" collapsible className="mt-8">
+          <h2 className="text-center font-serif text-3xl font-bold">Yang sering ditanyain</h2>
+          <Accordion type="single" collapsible className="mt-6">
             {FAQ_ITEMS.slice(0, 4).map((item, i) => (
               <AccordionItem key={item.question} value={`faq-${i}`}>
                 <AccordionTrigger>{item.question}</AccordionTrigger>
@@ -170,50 +208,29 @@ export default async function HomePage() {
               </AccordionItem>
             ))}
           </Accordion>
-          <div className="mt-6 text-center">
+          <div className="mt-4 text-center">
             <Button asChild variant="link">
-              <Link href="/faq">Lihat semua pertanyaan</Link>
+              <Link href="/faq">Lihat semua tanya jawab</Link>
             </Button>
           </div>
         </div>
       </section>
 
       {/* Closing CTA */}
-      <section className="border-t border-border/40 bg-sage-50 py-16">
-        <div className="container-page text-center">
-          <h2 className="font-serif text-2xl md:text-3xl">Mulai dari satu langkah kecil.</h2>
-          <p className="mx-auto mt-3 max-w-md text-muted-foreground">
-            Pilih waktu yang nyaman untukmu dan ajukan sesi konsultasi melalui sistem booking online.
-          </p>
-          <Button asChild size="lg" className="mt-6">
-            <Link href="/booking">Booking Konsultasi</Link>
-          </Button>
+      <section className="pb-14 md:pb-20">
+        <div className="container-page">
+          <div className="rounded-[2.5rem] bg-primary px-6 py-12 text-center text-primary-foreground md:py-16">
+            <MessageCircleHeart className="mx-auto size-10" aria-hidden />
+            <h2 className="mt-4 font-serif text-3xl font-bold md:text-4xl">Mulai dari satu langkah kecil.</h2>
+            <p className="mx-auto mt-3 max-w-md opacity-90">
+              Kamu nggak harus menunggu semuanya jadi berat dulu untuk boleh cerita.
+            </p>
+            <Button asChild size="lg" className="mt-7 bg-butter-100 text-butter-800 hover:bg-butter-200">
+              <Link href="/booking">Mulai Konsultasi</Link>
+            </Button>
+          </div>
         </div>
       </section>
     </div>
-  );
-}
-
-function TrustItem({
-  icon: Icon,
-  tone,
-  title,
-  desc,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  tone: string;
-  title: string;
-  desc: string;
-}) {
-  return (
-    <li className="flex items-center gap-3">
-      <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${tone}`}>
-        <Icon className="size-5" />
-      </span>
-      <span>
-        <span className="block font-medium">{title}</span>
-        <span className="text-sm text-muted-foreground">{desc}</span>
-      </span>
-    </li>
   );
 }

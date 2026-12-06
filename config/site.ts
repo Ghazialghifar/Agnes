@@ -11,6 +11,8 @@
 export const siteConfig = {
   brandName: "Psikolog Agnes",
   psychologistName: "Gusniar Octora Azhari",
+  /** How clients address her. */
+  callName: "Bu Agnes",
   psychologistTitle: "M.Psi., Psikolog",
   tagline: "Ruang Aman untuk Memahami Diri dan Bertumbuh",
   philosophy: "Healing isn't becoming someone new, it's coming home to yourself.",
@@ -37,9 +39,11 @@ export const siteConfig = {
    * format without "+" or spaces, e.g. "6281234567890". Can be overridden
    * with NEXT_PUBLIC_WHATSAPP_NUMBER.
    */
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
-  email: "",
-  practiceAddress: "",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "6285845496371",
+  email: "agnesgusniar28@gmail.com",
+  /** No fixed office: sessions take place at an agreed location in these areas. */
+  practiceAreas: ["Kota Bekasi", "Kabupaten Bekasi"],
+  practiceAddress: "Lokasi fleksibel di Kota Bekasi dan Kabupaten Bekasi, disepakati bersama klien.",
   mapsUrl: "",
   licenseNumber: "",
 } as const;
@@ -58,3 +62,13 @@ export function formatWhatsappDisplay(): string {
   const n = siteConfig.whatsappNumber;
   return n ? `+${n}` : "";
 }
+
+/** Public navigation. Labels are plain-language on purpose (mobile, social-media audience). */
+export const NAV_ITEMS = [
+  { href: "/", label: "Beranda" },
+  { href: "/tentang", label: "Profil Psikolog" },
+  { href: "/layanan", label: "Layanan & Harga" },
+  { href: "/ruang-jeda", label: "Ruang Jeda" },
+  { href: "/faq", label: "Tanya Jawab" },
+  { href: "/kontak", label: "Hubungi Kami" },
+] as const;

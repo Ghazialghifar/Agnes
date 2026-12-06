@@ -93,11 +93,21 @@ export const consentSchema = z.object({
   cancellation_policy: mustAgree,
 });
 
+/** Service-specific details collected on the first step. */
+export const requestDetailsSchema = z.object({
+  addon_codes: z.array(z.string().regex(/^[a-z0-9_-]{1,40}$/)).max(5),
+  relationship_status: z.enum(["pranikah", "menikah_maks_2_tahun", "menikah_lebih_2_tahun"]).optional(),
+  preferred_area: z.enum(["kota_bekasi", "kabupaten_bekasi", "diskusikan"]).optional(),
+  preferred_times: z.array(z.enum(["Pagi", "Siang", "Sore", "Malam", "Hari kerja", "Akhir pekan"])).max(6),
+  preferred_note: optionalText(300),
+});
+
 /** Same rules as consentSchema, but typed as boolean so checkboxes can start unchecked. */
 const agreeBox = z.boolean().refine((v) => v, { message: "Persetujuan wajib diberikan" });
 
-/** Multi-step booking form (client side). All steps share one form instance. */
+/** Multi-step request form (client side). All steps share one form instance. */
 export const intakeFormSchema = z.object({
+  request: requestDetailsSchema,
   client: clientInfoSchema,
   categories: consultationCategoriesSchema,
   screening: screeningSchema,
@@ -113,10 +123,10 @@ export const intakeFormSchema = z.object({
 export type IntakeFormInput = z.input<typeof intakeFormSchema>;
 export type IntakeFormValues = z.output<typeof intakeFormSchema>;
 
-/** Full payload accepted by POST /api/bookings (validated again on the server). */
-export const bookingRequestSchema = z.object({
+/** Payload accepted by POST /api/requests (validated again on the server). */
+export const consultationRequestSchema = z.object({
   serviceId: z.string().uuid(),
-  startAt: z.string().datetime({ offset: true }),
+  request: requestDetailsSchema,
   client: clientInfoSchema,
   intake: z.object({
     categories: consultationCategoriesSchema,
@@ -131,4 +141,4 @@ export type ClientInfo = z.infer<typeof clientInfoSchema>;
 export type ConsultationCategories = z.infer<typeof consultationCategoriesSchema>;
 export type Screening = z.infer<typeof screeningSchema>;
 export type Consent = z.infer<typeof consentSchema>;
-export type BookingRequest = z.infer<typeof bookingRequestSchema>;
+export type ConsultationRequest = z.infer<typeof consultationRequestSchema>;
