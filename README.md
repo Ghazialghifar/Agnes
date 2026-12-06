@@ -100,34 +100,28 @@ Buka [http://localhost:3000](http://localhost:3000).
 
 ## Status fitur
 
-Status per 6 Desember 2026. "Berfungsi" berarti kode sudah lolos typecheck, lint, dan production build di CI; alur end-to-end dengan database sungguhan belum diuji.
+Status per 7 Desember 2026. CI menjalankan typecheck, lint, production build, semua migrasi di Supabase lokal, dan `supabase/tests/smoke.sql`. Alur di browser dengan project Supabase sungguhan belum diuji.
 
 | Area | Status |
 |---|---|
-| Website publik (beranda, tentang, layanan, FAQ, kontak, legal) | Berfungsi. Identitas dari `config/site.ts`, harga dari tabel `services`. |
-| Booking: layanan, kalender slot, data diri, kategori, screening, persetujuan | Berfungsi. Validasi ulang di server (Zod), rate limit, honeypot, cek usia minimum. |
-| Penahanan slot & anti double booking | Berfungsi di database (`create_booking_hold` + exclusion constraint). |
-| Pembayaran | **Sementara via WhatsApp** (lihat bagian di bawah). Midtrans belum dipakai. |
-| Dashboard: ringkasan, daftar booking, detail + screening, konfirmasi bayar, batalkan | Berfungsi. Screening hanya terbaca oleh role `psychologist` (RLS). |
-| Email otomatis & pengingat (Resend) | Belum. Antrean `notifications` terisi tapi belum ada pengirim. |
-| Reschedule/cancel mandiri via tautan | Belum. Sementara lewat WhatsApp; fungsi database sudah ada. |
-| Dashboard: kalender, layanan & harga, jadwal kerja, laporan, pengaturan | Belum. Ubah sementara lewat Supabase Table Editor. |
-| Google Calendar / Meet | Belum. |
+| Website publik: Beranda, Profil Psikolog, Layanan & Harga, Ruang Jeda, Tanya Jawab, Hubungi Kami, Undang Seminar, halaman legal | Berfungsi. Identitas di `config/site.ts`, layanan & harga di tabel `services`. |
+| Pendaftaran konsultasi: layanan → data diri → cerita → WhatsApp | Berfungsi. Tersimpan di `consultation_requests` + `intake_responses`. Validasi server (Zod), rate limit, honeypot, cek usia. |
+| Konseling pasangan + tes MCMI | Berfungsi. Harga tambahan & syarat (pranikah / ≤ 2 tahun menikah) dicek di database. |
+| Seminar | Form langsung ke WhatsApp, tidak disimpan di database. |
+| Ruang Jeda | Berfungsi di browser saja; tidak ada data yang disimpan. |
+| Dashboard: ringkasan, permintaan, detail + screening, catat jadwal & pembayaran | Berfungsi. Screening hanya terbaca role `psychologist` (RLS). |
+| Pemilihan slot jadwal otomatis | Ditunda sampai jadwal final. Mesin slot (`bookings`, `create_booking_hold`, `lib/booking/availability.ts`) masih ada tapi tidak dipakai. |
+| Email otomatis, Google Calendar, Midtrans | Belum. |
+| Edit layanan, harga, profil dari dashboard | Belum. Sementara lewat Supabase Table Editor (`services`) dan `config/site.ts`. |
 
-## Pembayaran sementara via WhatsApp
+## Alur pendaftaran (sementara, tanpa jadwal otomatis)
 
-Alur saat ini:
+1. Klien memilih layanan (plus opsi: status hubungan & tes MCMI untuk pasangan, area Bekasi untuk tatap muka, preferensi waktu).
+2. Klien mengisi data diri, lalu cerita/screening, lalu persetujuan.
+3. Server membuat `consultation_requests` (nomor `KA-YYMMDD-XXXXX`) dan membuka WhatsApp dengan pesan berisi nomor pendaftaran, nama, layanan, total biaya, dan preferensi waktu. **Isi screening tidak pernah dikirim ke WhatsApp.**
+4. Psikolog mencocokkan jadwal & pembayaran di WhatsApp, lalu mencatatnya di **Dashboard → Permintaan Konsultasi**.
 
-1. Klien memilih jadwal dan mengisi formulir. Server membuat booking berstatus `pending_payment` dan menahan slot selama `practice_settings.payment_expiry_minutes` (default 180 menit).
-2. Klien diarahkan ke WhatsApp dengan pesan terisi otomatis: nomor booking, nama, layanan, jadwal, biaya. **Isi screening tidak pernah dikirim ke WhatsApp.**
-3. Psikolog mengirim info rekening/QRIS lewat WhatsApp dan memeriksa transfer.
-4. Di **Dashboard → Booking & Screening → (booking) → Konfirmasi pembayaran diterima**. Booking menjadi `confirmed`.
-
-Catatan:
-- Konfirmasi memakai fungsi `apply_payment_status` yang sama dengan webhook Midtrans, jadi aman diklik dua kali.
-- Jika konfirmasi dilakukan setelah batas tahan slot, sistem tetap mengonfirmasi bila slot masih kosong. Bila slot sudah diambil orang lain, muncul peringatan "Perlu perhatian" di dashboard.
-- Set nomor WhatsApp di env `NEXT_PUBLIC_WHATSAPP_NUMBER` (format `62812...`). Tanpa nomor ini tombol WhatsApp disembunyikan dan klien diberi tahu untuk menyimpan nomor booking.
-- Untuk sapaan otomatis "Butuh Bantuan?", atur *greeting message* di WhatsApp Business: arahkan booking ke website dan minta klien tidak mengirim cerita detail lewat chat.
+Nomor WhatsApp default ada di `config/site.ts` dan bisa diganti lewat env `NEXT_PUBLIC_WHATSAPP_NUMBER`.
 
 ## Deployment
 
