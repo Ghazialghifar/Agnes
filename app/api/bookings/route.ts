@@ -130,8 +130,9 @@ export async function POST(request: NextRequest) {
 
   if (rpcError) {
     const code = Object.keys(RPC_ERRORS).find((k) => rpcError.message?.includes(k));
-    if (code) {
-      return NextResponse.json({ error: RPC_ERRORS[code].message, code }, { status: RPC_ERRORS[code].status });
+    const known = code ? RPC_ERRORS[code] : undefined;
+    if (code && known) {
+      return NextResponse.json({ error: known.message, code }, { status: known.status });
     }
     // Never log request bodies: they contain screening content.
     console.error("create_booking_hold failed", rpcError.code);
