@@ -62,33 +62,19 @@ export async function sendBookingConfirmationEmail(
   return { id: data.id };
 }
 
-export async function processNotificationQueue(limit = 25): Promise<{ processed: number; failed: number }> {
-  const { createServiceClient } = await import("@/lib/supabase/server");
-  const supabase = createServiceClient();
-
-  const { data: notifications, error } = await supabase.rpc("claim_due_notifications", { p_limit: limit });
-
-  if (error || !notifications?.length) {
-    return { processed: 0, failed: 0 };
-  }
-
-  let processed = 0;
-  let failed = 0;
-
-  for (const n of notifications) {
-    // Placeholder: in production, render the appropriate template based on n.notification_type.
-    // For now, mark as sent.
-    const { error: updateError } = await supabase
-      .from("notifications")
-      .update({ status: "sent", sent_at: new Date().toISOString(), locked_at: null })
-      .eq("id", n.id);
-
-    if (updateError) {
-      failed++;
-    } else {
-      processed++;
-    }
-  }
-
-  return { processed, failed };
+/**
+ * Outbox worker for the `notifications` table.
+ *
+ * NOT IMPLEMENTED YET: templates per notification_type are not built, so this
+ * function deliberately leaves the queue untouched instead of marking rows as
+ * "sent" without sending anything. Rows stay `pending` until the sender exists.
+ */
+export async function processNotificationQueue(
+  _limit = 25,
+): Promise<{ processed: number; failed: number; skipped: string }> {
+  return {
+    processed: 0,
+    failed: 0,
+    skipped: "Pengiriman email otomatis belum diimplementasikan; antrean notifikasi tidak diubah.",
+  };
 }
