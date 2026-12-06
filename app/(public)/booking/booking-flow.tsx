@@ -159,7 +159,7 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
   const [submitting, setSubmitting] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<BookingResult | null>(null);
-  const honeypotRef = React.useRef<HTMLInputElement>(null);
+  const [honeypot, setHoneypot] = React.useState("");
   const topRef = React.useRef<HTMLDivElement>(null);
 
   const form = useForm<IntakeFormInput, unknown, IntakeFormValues>({
@@ -167,33 +167,6 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
     defaultValues: DEFAULT_VALUES,
     mode: "onTouched",
   });
-
-  // Load services + policy
-  React.useEffect(() => {
-    let cancelled = false;
-    fetch("/api/services")
-      .then(async (res) => {
-        const body = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(body.error ?? "Gagal memuat layanan.");
-        return body as { services: Service[]; policy: Policy | null };
-      })
-      .then((body) => {
-        if (cancelled) return;
-        setServices(body.services);
-        setPolicy(body.policy);
-        const preselected = initialServiceSlug ? body.services.find((s) => s.slug === initialServiceSlug) : undefined;
-        if (preselected) {
-          setService(preselected);
-          setStep(1);
-        }
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setLoadError(err instanceof Error ? err.message : "Gagal memuat layanan.");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [initialServiceSlug]);
 
   const loadAvailability = React.useCallback(async (svc: Service, maxDays: number) => {
     setDaysLoading(true);
@@ -217,20 +190,51 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
     }
   }, []);
 
-  // (Re)load availability whenever the schedule step is shown.
+  // Load services + policy
   React.useEffect(() => {
-    if (step === 1 && service) {
-      void loadAvailability(service, policy?.maxAdvanceDays ?? 30).then((map) => {
-        // Drop a previously chosen slot that is no longer free.
-        setSlot((current) => (current && !map[date]?.some((s) => s.startAt === current.startAt) ? null : current));
+    let cancelled = false;
+    fetch("/api/services")
+      .then(async (res) => {
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error ?? "Gagal memuat layanan.");
+        return body as { services: Service[]; policy: Policy | null };
+      })
+      .then((body) => {
+        if (cancelled) return;
+        setServices(body.services);
+        setPolicy(body.policy);
+        const preselected = initialServiceSlug ? body.services.find((s) => s.slug === initialServiceSlug) : undefined;
+        if (preselected) {
+          setService(preselected);
+          setStep(1);
+          void loadAvailability(preselected, body.policy?.maxAdvanceDays ?? 30);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : "Gagal memuat layanan.");
       });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, service, policy?.maxAdvanceDays, loadAvailability]);
+    return () => {
+      cancelled = true;
+    };
+  }, [initialServiceSlug, loadAvailability]);
+
+  /** Fetch fresh availability; drop the chosen slot if it was taken meanwhile. */
+  const refreshSchedule = React.useCallback(
+    (svc: Service, maxDays: number) =>
+      loadAvailability(svc, maxDays).then((map) => {
+        setSlot((current) => {
+          if (!current) return current;
+          const stillFree = Object.values(map).some((list) => list.some((s) => s.startAt === current.startAt));
+          return stillFree ? current : null;
+        });
+      }),
+    [loadAvailability],
+  );
 
   const goTo = (next: number) => {
     setStep(next);
     setSubmitError(null);
+    if (next === 1 && service) void refreshSchedule(service, policy?.maxAdvanceDays ?? 30);
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -260,7 +264,7 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
           startAt: slot.startAt,
           client: values.client,
           intake: { categories: values.categories, screening: values.screening, consents: values.consents },
-          website: honeypotRef.current?.value ?? "",
+          website: honeypot,
         }),
       });
       const body = await res.json().catch(() => ({}));
@@ -341,12 +345,19 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
       )}
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
+        <form onSubmit={(e) => void form.handleSubmit(onSubmit)(e)} noValidate className="space-y-6">
           {/* Honeypot for bots; hidden from people and assistive tech. */}
           <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
             <label>
               Website
-              <input ref={honeypotRef} type="text" name="website" tabIndex={-1} autoComplete="off" />
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
             </label>
           </div>
 

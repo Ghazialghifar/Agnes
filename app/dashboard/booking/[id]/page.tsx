@@ -8,7 +8,7 @@ import { BOOKING_STATUS, PAYMENT_STATUS } from "@/lib/booking/labels";
 import { ageFromDateOfBirth, formatDateLong, formatDateTimeWib, formatTimeWib } from "@/lib/datetime";
 import { formatRupiah, toWhatsAppNumber } from "@/lib/utils";
 import { DAILY_IMPACT_LEVELS, GENDER_OPTIONS, PREVIOUS_CONSULTATION_OPTIONS, PROBLEM_DURATIONS } from "@/lib/validations/intake";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
