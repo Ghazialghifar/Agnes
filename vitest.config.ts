@@ -4,20 +4,21 @@ import path from "node:path";
 
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./"),
+    },
+  },
   test: {
     projects: [
       {
-        name: "unit",
+        extends: true,
         test: {
+          name: "unit",
           include: ["**/*.test.{ts,tsx}"],
           exclude: ["**/node_modules/**", "**/e2e/**"],
           environment: "node",
           globals: true,
-        },
-        resolve: {
-          alias: {
-            "@": path.resolve(__dirname, "./"),
-          },
         },
       },
     ],

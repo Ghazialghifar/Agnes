@@ -1,74 +1,106 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { siteConfig } from "@/config/site";
+
+export const metadata: Metadata = {
+  title: "Kebijakan Privasi",
+  description: "Cara data pribadi dan informasi screening dikumpulkan, digunakan, disimpan, dan dilindungi.",
+  alternates: { canonical: "/kebijakan-privasi" },
+};
+
 export default function KebijakanPrivasiPage() {
+  const s = siteConfig;
   return (
     <div className="py-10 md:py-14">
       <div className="container-page">
         <div className="mx-auto max-w-3xl">
           <h1 className="font-serif text-3xl md:text-4xl">Kebijakan Privasi</h1>
-          
+
           <div className="prose-legal mt-10">
             <p>
-              Kebijakan Privasi ini menjelaskan bagaimana [Nama Brand] ("kami") mengumpulkan, menggunakan,
-              dan melindungi informasi pribadi Anda saat menggunakan layanan konseling kami.
+              Kebijakan ini menjelaskan bagaimana {s.psychologistName}, {s.psychologistTitle} (&quot;kami&quot;) mengelola
+              data pribadi yang kamu berikan melalui website {s.brandName}, dengan memperhatikan Undang-Undang Nomor 27
+              Tahun 2022 tentang Pelindungan Data Pribadi.
             </p>
 
-            <h2>1. Informasi yang Kami Kumpulkan</h2>
-            <p>Kami mengumpulkan informasi berikut:</p>
+            <h2>1. Data yang kami kumpulkan</h2>
             <ul>
-              <li><strong>Identitas:</strong> nama lengkap, nama panggilan, tanggal lahir, jenis kelamin, domisili, pekerjaan/status pendidikan.</li>
-              <li><strong>Kontak:</strong> alamat email, nomor telepon/WhatsApp.</li>
-              <li><strong>Informasi konsultasi:</strong> kategori permasalahan, gambaran awal situasi, durasi masalah, dampak terhadap aktivitas harian, riwayat konsultasi sebelumnya, dan harapan terhadap sesi.</li>
-              <li><strong>Data transaksi:</strong> metode pembayaran, status pembayaran, dan informasi transaksi dari payment gateway.</li>
+              <li>
+                <strong>Identitas dan kontak:</strong> nama lengkap, nama panggilan, tanggal lahir, jenis kelamin (opsional),
+                nomor WhatsApp, email, domisili (opsional), pekerjaan atau status pendidikan (opsional).
+              </li>
+              <li>
+                <strong>Informasi screening:</strong> kategori kebutuhan konsultasi, gambaran situasi yang kamu ceritakan,
+                sejak kapan situasi dialami, pengaruhnya terhadap aktivitas, riwayat konsultasi sebelumnya, dan harapan dari
+                sesi. Informasi ini termasuk data pribadi yang bersifat spesifik (data kesehatan).
+              </li>
+              <li>
+                <strong>Data booking dan pembayaran:</strong> layanan, jadwal, nominal, status pembayaran, dan catatan
+                konfirmasi pembayaran. Kami tidak menyimpan data kartu atau rekening bank.
+              </li>
+              <li>
+                <strong>Catatan persetujuan:</strong> versi dan waktu persetujuan, serta sidik digital (hash) alamat IP dan
+                jenis browser untuk keperluan audit.
+              </li>
             </ul>
 
-            <h2>2. Tujuan Pengumpulan</h2>
-            <p>Informasi tersebut digunakan untuk:</p>
+            <h2>2. Tujuan dan dasar pemrosesan</h2>
             <ul>
-              <li>Memproses dan mengonfirmasi booking konsultasi.</li>
-              <li>Mempersiapkan sesi konsultasi oleh psikolog.</li>
-              <li>Mengirimkan pengingat dan informasi terkait sesi.</li>
-              <li>Memenuhi kewajiban hukum dan kepatuhan profesional.</li>
+              <li>Mengelola booking, jadwal, dan pembayaran sesi (pelaksanaan layanan yang kamu minta).</li>
+              <li>Membantu psikolog memahami gambaran awal kebutuhanmu sebelum sesi (berdasarkan persetujuanmu).</li>
+              <li>Menghubungimu terkait jadwal, pembayaran, atau perubahan sesi.</li>
+              <li>Memenuhi kewajiban hukum dan kode etik profesi psikologi.</li>
+            </ul>
+            <p>Informasi screening bukan diagnosis dan tidak diolah secara otomatis untuk menghasilkan kesimpulan klinis.</p>
+
+            <h2>3. Siapa yang dapat mengakses</h2>
+            <p>
+              Informasi screening hanya dapat dibaca oleh psikolog melalui dashboard yang dilindungi login. Data
+              administratif (nama, kontak, jadwal) dapat diakses oleh psikolog untuk keperluan layanan.
+            </p>
+            <p>Pihak ketiga yang memproses data atas nama kami:</p>
+            <ul>
+              <li>Supabase: penyimpanan database (data tersimpan terenkripsi saat disimpan).</li>
+              <li>Vercel: hosting website.</li>
+              <li>
+                WhatsApp (Meta): komunikasi pembayaran dan bantuan. Pesan WhatsApp dari website hanya berisi nomor booking,
+                nama, layanan, jadwal, dan biaya, tanpa isi screening.
+              </li>
+            </ul>
+            <p>Kami tidak menjual data pribadi dan tidak menggunakannya untuk iklan.</p>
+
+            <h2>4. Batas kerahasiaan</h2>
+            <p>Kerahasiaan dijaga sesuai kode etik psikologi. Pengecualian terbatas dapat berlaku apabila:</p>
+            <ul>
+              <li>Ada risiko serius terhadap keselamatan dirimu atau orang lain.</li>
+              <li>Ada dugaan kekerasan terhadap anak atau kelompok rentan.</li>
+              <li>Diwajibkan oleh peraturan perundang-undangan atau perintah pengadilan.</li>
             </ul>
 
-            <h2>3. Kerahasiaan Informasi</h2>
-            <p>
-              Informasi yang Anda sampaikan dalam sesi konseling dan formulir screening bersifat rahasia.
-              Akses dibatasi hanya kepada psikolog yang bertanggung jawab. Kami tidak membagikan informasi
-              tersebut kepada pihak ketiga tanpa persetujuan Anda, kecuali:
-            </p>
+            <h2>5. Penyimpanan dan penghapusan</h2>
             <ul>
-              <li>Diwajibkan oleh hukum.</li>
-              <li>Terdapat risiko keselamatan terhadap diri sendiri atau orang lain.</li>
-              <li>Terdapat dugaan kekerasan terhadap anak atau kelompok rentan.</li>
+              <li>Informasi screening disimpan paling lama 24 bulan setelah tanggal sesi, lalu dihapus.</li>
+              <li>Data booking dan pembayaran disimpan selama diperlukan untuk administrasi dan kewajiban hukum.</li>
+              <li>Formulir screening tidak disimpan di perangkatmu (tidak menggunakan penyimpanan lokal browser).</li>
             </ul>
 
-            <h2>4. Penyimpanan dan Keamanan</h2>
-            <p>
-              Data disimpan di infrastruktur cloud yang aman dengan enkripsi. Kami menerapkan langkah-langkah
-              keamanan teknis dan organisatoris untuk melindungi data Anda. Data screening disimpan selama
-              periode retensi yang ditetapkan dan akan dihapus setelahnya.
-            </p>
-
-            <h2>5. Hak Anda</h2>
-            <p>Anda berhak untuk:</p>
+            <h2>6. Hak kamu</h2>
+            <p>Kamu dapat meminta untuk:</p>
             <ul>
-              <li>Mengakses informasi pribadi yang kami simpan tentang Anda.</li>
-              <li>Meminta perbaikan atau penghapusan data.</li>
-              <li>Menarik persetujuan atas pemrosesan data.</li>
+              <li>Mengakses atau mendapatkan salinan data pribadimu.</li>
+              <li>Memperbaiki data yang tidak akurat.</li>
+              <li>Menghapus data atau menarik persetujuan, dengan memperhatikan kewajiban pencatatan yang berlaku.</li>
             </ul>
-
-            <h2>6. Perubahan Kebijakan</h2>
             <p>
-              Kebijakan ini dapat diperbarui. Perubahan akan diumumkan di halaman ini dengan tanggal efektif.
+              Ajukan permintaan melalui kontak di halaman <Link href="/kontak">Kontak</Link> dengan menyebutkan nama dan nomor
+              booking. Kami akan memverifikasi identitasmu sebelum memproses permintaan.
             </p>
 
-            <h2>7. Kontak</h2>
-            <p>
-              Untuk pertanyaan terkait privasi, hubungi kami melalui email yang tercantum di halaman Kontak.
-            </p>
+            <h2>7. Perubahan kebijakan</h2>
+            <p>Perubahan kebijakan akan diumumkan di halaman ini beserta tanggal pembaruannya.</p>
 
-            <p className="text-sm text-muted-foreground mt-8">
-              Terakhir diperbarui: Desember 2026
-            </p>
+            <p className="mt-8 text-sm text-muted-foreground">Terakhir diperbarui: 6 Desember 2026</p>
           </div>
         </div>
       </div>

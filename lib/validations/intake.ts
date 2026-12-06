@@ -33,46 +33,102 @@ export const PREVIOUS_CONSULTATION_OPTIONS = [
   { value: "prefer_not", label: "Tidak ingin menjawab" },
 ] as const;
 
+export const GENDER_OPTIONS = [
+  { value: "perempuan", label: "Perempuan" },
+  { value: "laki-laki", label: "Laki-laki" },
+  { value: "tidak_ingin_menjawab", label: "Tidak ingin menjawab" },
+] as const;
+
+const optionalText = (max: number) => z.string().trim().max(max).optional();
+
 export const clientInfoSchema = z.object({
-  full_name: z.string().min(2, "Nama lengkap wajib diisi").max(100),
-  nickname: z.string().max(30).optional(),
-  email: z.string().email("Alamat email tidak valid").max(200),
+  full_name: z.string().trim().min(2, "Nama lengkap wajib diisi").max(100),
+  nickname: optionalText(30),
+  date_of_birth: z
+    .string({ error: "Tanggal lahir wajib diisi" })
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal lahir wajib diisi"),
+  gender: z.string().max(30).optional(),
   phone: z
     .string()
-    .min(8, "Nomor WhatsApp tidak valid")
-    .max(20)
-    .regex(/^(\+62|62|0)?[0-9]{8,13}$/, "Gunakan format nomor Indonesia yang valid"),
-  date_of_birth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal lahir tidak valid").optional().or(z.literal("")),
-  gender: z.string().max(20).optional(),
-  city: z.string().max(100).optional(),
-  occupation: z.string().max(100).optional(),
+    .trim()
+    .regex(/^(\+62|62|0)8[0-9]{7,12}$/, "Gunakan nomor WhatsApp Indonesia, contoh 081234567890"),
+  email: z.string().trim().toLowerCase().email("Alamat email tidak valid").max(200),
+  city: optionalText(100),
+  occupation: optionalText(100),
 });
 
-export const consultationCategoriesSchema = z.object({
-  categories: z.array(z.enum(CONSULTATION_CATEGORIES)).min(1, "Pilih minimal satu kategori"),
-  other_category: z.string().max(200).optional(),
-});
+export const consultationCategoriesSchema = z
+  .object({
+    categories: z.array(z.enum(CONSULTATION_CATEGORIES)).min(1, "Pilih minimal satu kategori"),
+    other_category: optionalText(200),
+  })
+  .refine((v) => !v.categories.includes("Lainnya") || (v.other_category ?? "").length > 0, {
+    message: "Tuliskan kategori lainnya",
+    path: ["other_category"],
+  });
 
 export const screeningSchema = z.object({
   initial_story: z
     .string()
+    .trim()
     .min(10, "Ceritakan setidaknya 10 karakter")
     .max(3000, "Cerita maksimal 3000 karakter"),
-  problem_duration: z.enum(["lt_1_month", "1_6_months", "6_12_months", "gt_1_year", "unsure"]),
-  daily_activity_impact: z.enum(["not_much", "moderate", "severe", "hard_to_tell"]),
-  previous_consultation: z.enum(["yes", "no", "prefer_not"]),
-  consultation_expectation: z.string().max(1500).optional(),
+  problem_duration: z.enum(["lt_1_month", "1_6_months", "6_12_months", "gt_1_year", "unsure"], {
+    error: "Pilih salah satu",
+  }),
+  daily_activity_impact: z.enum(["not_much", "moderate", "severe", "hard_to_tell"], {
+    error: "Pilih salah satu",
+  }),
+  previous_consultation: z.enum(["yes", "no", "prefer_not"], { error: "Pilih salah satu" }),
+  consultation_expectation: optionalText(1500),
 });
 
+const mustAgree = z.literal(true, { error: "Persetujuan wajib diberikan" });
+
 export const consentSchema = z.object({
-  data_processing: z.literal(true, { errorMap: () => ({ message: "Persetujuan wajib diberikan" }) }),
-  screening_use: z.literal(true, { errorMap: () => ({ message: "Persetujuan wajib diberikan" }) }),
-  privacy_policy: z.literal(true, { errorMap: () => ({ message: "Persetujuan wajib diberikan" }) }),
-  terms: z.literal(true, { errorMap: () => ({ message: "Persetujuan wajib diberikan" }) }),
-  cancellation_policy: z.literal(true, { errorMap: () => ({ message: "Persetujuan wajib diberikan" }) }),
+  data_processing: mustAgree,
+  screening_use: mustAgree,
+  privacy_policy: mustAgree,
+  terms: mustAgree,
+  cancellation_policy: mustAgree,
+});
+
+/** Same rules as consentSchema, but typed as boolean so checkboxes can start unchecked. */
+const agreeBox = z.boolean().refine((v) => v, { message: "Persetujuan wajib diberikan" });
+
+/** Multi-step booking form (client side). All steps share one form instance. */
+export const intakeFormSchema = z.object({
+  client: clientInfoSchema,
+  categories: consultationCategoriesSchema,
+  screening: screeningSchema,
+  consents: z.object({
+    data_processing: agreeBox,
+    screening_use: agreeBox,
+    privacy_policy: agreeBox,
+    terms: agreeBox,
+    cancellation_policy: agreeBox,
+  }),
+});
+
+export type IntakeFormInput = z.input<typeof intakeFormSchema>;
+export type IntakeFormValues = z.output<typeof intakeFormSchema>;
+
+/** Full payload accepted by POST /api/bookings (validated again on the server). */
+export const bookingRequestSchema = z.object({
+  serviceId: z.string().uuid(),
+  startAt: z.string().datetime({ offset: true }),
+  client: clientInfoSchema,
+  intake: z.object({
+    categories: consultationCategoriesSchema,
+    screening: screeningSchema,
+    consents: consentSchema,
+  }),
+  /** Honeypot: real users never fill this hidden field. */
+  website: z.string().max(0).optional(),
 });
 
 export type ClientInfo = z.infer<typeof clientInfoSchema>;
 export type ConsultationCategories = z.infer<typeof consultationCategoriesSchema>;
 export type Screening = z.infer<typeof screeningSchema>;
 export type Consent = z.infer<typeof consentSchema>;
+export type BookingRequest = z.infer<typeof bookingRequestSchema>;

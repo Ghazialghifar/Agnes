@@ -1,15 +1,25 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, type FieldPath } from "react-hook-form";
 import { format } from "date-fns";
-import { id } from "date-fns/locale";
-import { CalendarDays, ChevronLeft, ChevronRight, Clock, LoaderCircle, MapPin, Video } from "lucide-react";
+import {
+  CalendarDays,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  LoaderCircle,
+  MapPin,
+  MessageCircle,
+  ShieldCheck,
+  Video,
+} from "lucide-react";
 
-import { cn } from "@/lib/utils";
-import { formatDateLong, formatTimeWib, todayWib, addDays, wibTimeToDate } from "@/lib/datetime";
+import { cn, formatRupiah } from "@/lib/utils";
+import { addDays, ageFromDateOfBirth, displayClock, formatDateLong, formatTimeWib, todayWib } from "@/lib/datetime";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,667 +30,825 @@ import { Progress } from "@/components/ui/progress";
 import { Calendar } from "@/components/ui/calendar";
 import { RadioGroup, RadioCard } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/ui/form";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
-  FormField,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormMessage,
-  FormDescription,
-} from "@/components/ui/form";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  clientInfoSchema,
-  screeningSchema,
-  consentSchema,
-  consultationCategoriesSchema,
+  intakeFormSchema,
   CONSULTATION_CATEGORIES,
   PROBLEM_DURATIONS,
   DAILY_IMPACT_LEVELS,
   PREVIOUS_CONSULTATION_OPTIONS,
-  type ClientInfo,
-  type Screening,
-  type Consent,
-  type ConsultationCategories,
+  GENDER_OPTIONS,
+  type IntakeFormInput,
+  type IntakeFormValues,
 } from "@/lib/validations/intake";
-import type { ServicesRow, ServiceType } from "@/types/database";
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+type Service = {
+  id: string;
+  slug: string;
+  name: string;
+  type: "online" | "offline";
+  short_description: string;
+  duration_minutes: number;
+  price: number;
+  meeting_platform: string | null;
+  location: string | null;
+};
+
+type Policy = {
+  minClientAge: number;
+  underagePolicy: string;
+  paymentExpiryMinutes: number;
+  maxAdvanceDays: number;
+  minNoticeHours: number;
+};
+
+type Slot = { time: string; startAt: string; endAt: string };
+
+type BookingResult = {
+  bookingNumber: string;
+  serviceName: string;
+  startAt: string;
+  endAt: string;
+  amount: number;
+  holdExpiresAt: string;
+  whatsappUrl: string | null;
+};
 
 const STEPS = [
   { id: "service", label: "Layanan" },
   { id: "schedule", label: "Jadwal" },
-  { id: "identity", label: "Identitas" },
-  { id: "screening", label: "Screening" },
-  { id: "review", label: "Konfirmasi" },
+  { id: "identity", label: "Data diri" },
+  { id: "needs", label: "Kebutuhan konsultasi" },
+  { id: "screening", label: "Screening awal" },
+  { id: "review", label: "Ringkasan & persetujuan" },
 ] as const;
 
-type BookingData = {
-  serviceId: string | null;
-  serviceType: ServiceType | null;
-  serviceName: string;
-  price: number;
-  durationMinutes: number;
-  date: string;
-  time: string;
-  client: ClientInfo;
-  categories: ConsultationCategories;
-  screening: Screening;
-  consent: Consent;
+/** Fields validated before leaving each form step. */
+const STEP_FIELDS: Partial<Record<number, FieldPath<IntakeFormInput>[]>> = {
+  2: [
+    "client.full_name",
+    "client.nickname",
+    "client.date_of_birth",
+    "client.gender",
+    "client.phone",
+    "client.email",
+    "client.city",
+    "client.occupation",
+  ],
+  3: ["categories.categories", "categories.other_category"],
+  4: [
+    "screening.initial_story",
+    "screening.problem_duration",
+    "screening.daily_activity_impact",
+    "screening.previous_consultation",
+    "screening.consultation_expectation",
+  ],
 };
 
-const initialData: BookingData = {
-  serviceId: null,
-  serviceType: null,
-  serviceName: "",
-  price: 0,
-  durationMinutes: 60,
-  date: "",
-  time: "",
-  client: { full_name: "", email: "", phone: "" },
-  categories: { categories: [] },
+const DEFAULT_VALUES: IntakeFormInput = {
+  client: {
+    full_name: "",
+    nickname: "",
+    date_of_birth: "",
+    gender: "",
+    phone: "",
+    email: "",
+    city: "",
+    occupation: "",
+  },
+  categories: { categories: [], other_category: "" },
   screening: {
     initial_story: "",
-    problem_duration: "unsure",
-    daily_activity_impact: "moderate",
-    previous_consultation: "no",
+    // Radio questions start unanswered on purpose.
+    problem_duration: undefined as unknown as IntakeFormInput["screening"]["problem_duration"],
+    daily_activity_impact: undefined as unknown as IntakeFormInput["screening"]["daily_activity_impact"],
+    previous_consultation: undefined as unknown as IntakeFormInput["screening"]["previous_consultation"],
+    consultation_expectation: "",
   },
-  consent: {
-    data_processing: true as const,
-    screening_use: true as const,
-    privacy_policy: true as const,
-    terms: true as const,
-    cancellation_policy: true as const,
+  // Consents are NEVER pre-checked.
+  consents: {
+    data_processing: false,
+    screening_use: false,
+    privacy_policy: false,
+    terms: false,
+    cancellation_policy: false,
   },
 };
 
+// ---------------------------------------------------------------------------
+// Main component
+// ---------------------------------------------------------------------------
 export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: string }) {
-  const router = useRouter();
   const [step, setStep] = React.useState(0);
-  const [data, setData] = React.useState<BookingData>(initialData);
-  const [services, setServices] = React.useState<ServicesRow[]>([]);
-  const [availableDates, setAvailableDates] = React.useState<string[]>([]);
-  const [slots, setSlots] = React.useState<{ startWib: string; endWib: string; start: Date }[]>([]);
-  const [loading, setLoading] = React.useState(false);
-  const [submitting, setSubmitting] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
+  const [services, setServices] = React.useState<Service[] | null>(null);
+  const [policy, setPolicy] = React.useState<Policy | null>(null);
+  const [loadError, setLoadError] = React.useState<string | null>(null);
 
-  // Fetch services on mount
+  const [service, setService] = React.useState<Service | null>(null);
+  const [days, setDays] = React.useState<Record<string, Slot[]>>({});
+  const [daysLoading, setDaysLoading] = React.useState(false);
+  const [daysError, setDaysError] = React.useState<string | null>(null);
+  const [date, setDate] = React.useState("");
+  const [slot, setSlot] = React.useState<Slot | null>(null);
+
+  const [submitting, setSubmitting] = React.useState(false);
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [result, setResult] = React.useState<BookingResult | null>(null);
+  const honeypotRef = React.useRef<HTMLInputElement>(null);
+  const topRef = React.useRef<HTMLDivElement>(null);
+
+  const form = useForm<IntakeFormInput, unknown, IntakeFormValues>({
+    resolver: zodResolver(intakeFormSchema),
+    defaultValues: DEFAULT_VALUES,
+    mode: "onTouched",
+  });
+
+  // Load services + policy
   React.useEffect(() => {
+    let cancelled = false;
     fetch("/api/services")
-      .then((res) => res.json())
-      .then((result) => {
-        if (result.services) {
-          setServices(result.services);
-          // Pre-select service if slug provided
-          if (initialServiceSlug) {
-            const svc = result.services.find((s: ServicesRow) => s.slug === initialServiceSlug);
-            if (svc) {
-              setData((d) => ({
-                ...d,
-                serviceId: svc.id,
-                serviceType: svc.type,
-                serviceName: svc.name,
-                price: svc.price,
-                durationMinutes: svc.duration_minutes,
-              }));
-              setStep(1);
-            }
-          }
+      .then(async (res) => {
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error ?? "Gagal memuat layanan.");
+        return body as { services: Service[]; policy: Policy | null };
+      })
+      .then((body) => {
+        if (cancelled) return;
+        setServices(body.services);
+        setPolicy(body.policy);
+        const preselected = initialServiceSlug ? body.services.find((s) => s.slug === initialServiceSlug) : undefined;
+        if (preselected) {
+          setService(preselected);
+          setStep(1);
         }
       })
-      .catch(() => setError("Gagal memuat layanan. Silakan refresh halaman."));
+      .catch((err: unknown) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : "Gagal memuat layanan.");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [initialServiceSlug]);
 
-  // Fetch available dates when service is selected
-  React.useEffect(() => {
-    if (!data.serviceId) return;
-    
-    const from = todayWib();
-    const to = addDays(from, 30);
-    
-    fetch(`/api/availability?serviceId=${data.serviceId}&from=${from}&to=${to}`)
-      .then((res) => res.json())
-      .then((result) => {
-        if (result.days) {
-          setAvailableDates(result.days.map((d: { date: string }) => d.date));
-        }
-      })
-      .catch(() => {});
-  }, [data.serviceId]);
-
-  // Fetch slots when date changes
-  React.useEffect(() => {
-    if (!data.serviceId || !data.date) {
-      setSlots([]);
-      return;
-    }
-    
-    setLoading(true);
-    fetch(`/api/availability?serviceId=${data.serviceId}&from=${data.date}&to=${data.date}`)
-      .then((res) => res.json())
-      .then((result) => {
-        if (result.days?.[0]?.slots) {
-          setSlots(result.days[0].slots);
-        } else {
-          setSlots([]);
-        }
-      })
-      .catch(() => setSlots([]))
-      .finally(() => setLoading(false));
-  }, [data.serviceId, data.date]);
-
-  const canProceed = React.useMemo(() => {
-    switch (step) {
-      case 0: return data.serviceId !== null;
-      case 1: return data.date !== "" && data.time !== "";
-      case 2: return true; // Validated by form
-      case 3: return true; // Validated by form
-      case 4: return true;
-      default: return false;
-    }
-  }, [step, data]);
-
-  const handleNext = () => setStep((s) => Math.min(s + 1, STEPS.length - 1));
-  const handleBack = () => setStep((s) => Math.max(s - 1, 0));
-
-  const handleSubmit = async () => {
-    if (!data.serviceId || !data.date || !data.time) return;
-    
-    setSubmitting(true);
-    setError(null);
-    
+  const loadAvailability = React.useCallback(async (svc: Service, maxDays: number) => {
+    setDaysLoading(true);
+    setDaysError(null);
     try {
-      const startAt = wibTimeToDate(data.date, data.time).toISOString();
-      
+      const from = todayWib();
+      const to = addDays(from, maxDays);
+      const res = await fetch(`/api/availability?serviceId=${svc.id}&from=${from}&to=${to}`, { cache: "no-store" });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error ?? "Gagal memuat jadwal.");
+      const map: Record<string, Slot[]> = {};
+      for (const d of body.days as { date: string; slots: Slot[] }[]) map[d.date] = d.slots;
+      setDays(map);
+      return map;
+    } catch (err) {
+      setDaysError(err instanceof Error ? err.message : "Gagal memuat jadwal.");
+      setDays({});
+      return {};
+    } finally {
+      setDaysLoading(false);
+    }
+  }, []);
+
+  // (Re)load availability whenever the schedule step is shown.
+  React.useEffect(() => {
+    if (step === 1 && service) {
+      void loadAvailability(service, policy?.maxAdvanceDays ?? 30).then((map) => {
+        // Drop a previously chosen slot that is no longer free.
+        setSlot((current) => (current && !map[date]?.some((s) => s.startAt === current.startAt) ? null : current));
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, service, policy?.maxAdvanceDays, loadAvailability]);
+
+  const goTo = (next: number) => {
+    setStep(next);
+    setSubmitError(null);
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleNext = async () => {
+    const fields = STEP_FIELDS[step];
+    if (fields) {
+      const ok = await form.trigger(fields, { shouldFocus: true });
+      if (!ok) return;
+    }
+    if (step === 2 && policy) {
+      const age = ageFromDateOfBirth(form.getValues("client.date_of_birth"));
+      if (age !== null && age < policy.minClientAge) return; // message shown in IdentityStep
+    }
+    goTo(Math.min(step + 1, STEPS.length - 1));
+  };
+
+  const onSubmit = async (values: IntakeFormValues) => {
+    if (!service || !slot) return;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
       const res = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          serviceId: data.serviceId,
-          startAt,
-          client: data.client,
-          intake: {
-            consultation_categories: data.categories.categories,
-            other_category: data.categories.other_category,
-            initial_story: data.screening.initial_story,
-            problem_duration: data.screening.problem_duration,
-            daily_activity_impact: data.screening.daily_activity_impact,
-            previous_consultation: data.screening.previous_consultation,
-            consultation_expectation: data.screening.consultation_expectation,
-            consents: data.consent,
-          },
+          serviceId: service.id,
+          startAt: slot.startAt,
+          client: values.client,
+          intake: { categories: values.categories, screening: values.screening, consents: values.consents },
+          website: honeypotRef.current?.value ?? "",
         }),
       });
-      
-      const result = await res.json();
-      
+      const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(result.error || "Gagal membuat booking. Silakan coba lagi.");
+        if (body.code === "SLOT_TAKEN" || body.code === "SLOT_BLOCKED" || body.code === "SLOT_TOO_SOON") {
+          setSlot(null);
+          goTo(1);
+        }
+        throw new Error(body.error ?? "Gagal membuat booking. Silakan coba lagi.");
       }
-      
-      // Redirect to payment
-      router.push(`/booking/payment?orderId=${result.orderId}`);
+      const booking = body as BookingResult;
+      setResult(booking);
+      form.reset(DEFAULT_VALUES); // clear sensitive answers from memory once saved
+      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (booking.whatsappUrl) {
+        // Best effort: may be blocked as a popup; the button on the next screen is the fallback.
+        window.open(booking.whatsappUrl, "_blank", "noopener,noreferrer");
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan. Silakan coba lagi.");
+      setSubmitError(err instanceof Error ? err.message : "Terjadi kesalahan. Silakan coba lagi.");
     } finally {
       setSubmitting(false);
     }
   };
 
+  if (result) return <BookingDone result={result} paymentExpiryMinutes={policy?.paymentExpiryMinutes} />;
+
   const progress = ((step + 1) / STEPS.length) * 100;
+  const canContinue = (step === 0 && service !== null) || (step === 1 && slot !== null) || step >= 2;
 
   return (
-    <div className="space-y-6">
-      {/* Progress */}
+    <div ref={topRef} className="scroll-mt-24 space-y-6">
       <div className="space-y-3">
-        <div className="flex items-center justify-between text-sm">
-          <span className="font-medium">Langkah {step + 1} dari {STEPS.length}</span>
-          <span className="text-muted-foreground">{STEPS[step].label}</span>
+        <div className="flex items-center justify-between gap-4 text-sm">
+          <span className="font-medium">
+            Langkah {step + 1} dari {STEPS.length}
+          </span>
+          <span className="text-right text-muted-foreground">{STEPS[step]?.label}</span>
         </div>
-        <Progress value={progress} />
+        <Progress value={progress} aria-label={`Langkah ${step + 1} dari ${STEPS.length}`} />
       </div>
 
-      {/* Step content */}
-      {error && (
+      {submitError && (
         <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription>{submitError}</AlertDescription>
         </Alert>
       )}
 
       {step === 0 && (
         <ServiceStep
           services={services}
-          selectedId={data.serviceId}
-          onSelect={(svc) => setData((d) => ({
-            ...d,
-            serviceId: svc.id,
-            serviceType: svc.type,
-            serviceName: svc.name,
-            price: svc.price,
-            durationMinutes: svc.duration_minutes,
-          }))}
+          error={loadError}
+          selectedId={service?.id ?? null}
+          onSelect={(svc) => {
+            if (svc.id !== service?.id) {
+              setDate("");
+              setSlot(null);
+            }
+            setService(svc);
+          }}
         />
       )}
 
       {step === 1 && (
         <ScheduleStep
-          date={data.date}
-          time={data.time}
-          availableDates={availableDates}
-          slots={slots}
-          loading={loading}
-          onDateSelect={(date) => setData((d) => ({ ...d, date, time: "" }))}
-          onTimeSelect={(time) => setData((d) => ({ ...d, time }))}
-        />
-      )}
-
-      {step === 2 && (
-        <IdentityStep
-          defaultValues={data.client}
-          onSubmit={(client) => {
-            setData((d) => ({ ...d, client }));
-            handleNext();
+          days={days}
+          loading={daysLoading}
+          error={daysError}
+          date={date}
+          slot={slot}
+          onDateSelect={(d) => {
+            setDate(d);
+            setSlot(null);
           }}
+          onSlotSelect={setSlot}
+          onRetry={() => service && void loadAvailability(service, policy?.maxAdvanceDays ?? 30)}
         />
       )}
 
-      {step === 3 && (
-        <ScreeningStep
-          defaultCategories={data.categories}
-          defaultScreening={data.screening}
-          onSubmit={(categories, screening) => {
-            setData((d) => ({ ...d, categories, screening }));
-            handleNext();
-          }}
-        />
-      )}
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
+          {/* Honeypot for bots; hidden from people and assistive tech. */}
+          <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <label>
+              Website
+              <input ref={honeypotRef} type="text" name="website" tabIndex={-1} autoComplete="off" />
+            </label>
+          </div>
 
-      {step === 4 && (
-        <ReviewStep
-          data={data}
-          consent={data.consent}
-          onConsentChange={(consent) => setData((d) => ({ ...d, consent }))}
-          onSubmit={handleSubmit}
-          submitting={submitting}
-        />
-      )}
+          {step === 2 && <IdentityStep form={form} policy={policy} />}
+          {step === 3 && <NeedsStep form={form} />}
+          {step === 4 && <ScreeningStep form={form} />}
+          {step === 5 && service && slot && <ReviewStep form={form} service={service} slot={slot} />}
 
-      {/* Navigation */}
-      {step < 2 && (
-        <div className="flex justify-between pt-4">
-          <Button variant="ghost" disabled={step === 0} onClick={handleBack}>
-            <ChevronLeft className="size-4" />
-            Kembali
-          </Button>
-          <Button disabled={!canProceed} onClick={handleNext}>
-            Lanjutkan
-            <ChevronRight className="size-4" />
-          </Button>
-        </div>
-      )}
+          <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-5">
+            <Button type="button" variant="ghost" disabled={step === 0 || submitting} onClick={() => goTo(step - 1)}>
+              <ChevronLeft className="size-4" />
+              Kembali
+            </Button>
+            {step < STEPS.length - 1 ? (
+              <Button type="button" disabled={!canContinue} onClick={handleNext}>
+                Lanjutkan
+                <ChevronRight className="size-4" />
+              </Button>
+            ) : (
+              <Button type="submit" disabled={submitting}>
+                {submitting ? (
+                  <>
+                    <LoaderCircle className="size-4 animate-spin" />
+                    Memproses...
+                  </>
+                ) : (
+                  <>
+                    <MessageCircle className="size-4" />
+                    Kirim & Lanjut ke WhatsApp
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
+        </form>
+      </Form>
     </div>
   );
 }
 
+type FormApi = ReturnType<typeof useForm<IntakeFormInput, unknown, IntakeFormValues>>;
+
+// ---------------------------------------------------------------------------
+// Step 0 — service
+// ---------------------------------------------------------------------------
 function ServiceStep({
   services,
+  error,
   selectedId,
   onSelect,
 }: {
-  services: ServicesRow[];
+  services: Service[] | null;
+  error: string | null;
   selectedId: string | null;
-  onSelect: (service: ServicesRow) => void;
+  onSelect: (service: Service) => void;
 }) {
   return (
-    <div className="space-y-4">
-      <h2 className="font-semibold text-lg">Pilih Layanan</h2>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {services.map((svc) => (
-          <Card
-            key={svc.id}
-            className={cn(
-              "cursor-pointer transition-colors",
-              selectedId === svc.id && "border-primary ring-2 ring-primary/20",
-            )}
-            onClick={() => onSelect(svc)}
-          >
-            <CardContent className="p-5">
-              <div className="flex items-start justify-between">
-                <div>
-                  <Badge variant={svc.type === "online" ? "online" : "offline"}>
-                    {svc.type === "online" ? "Online" : "Offline"}
-                  </Badge>
-                  <h3 className="mt-2 font-semibold">{svc.name}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{svc.short_description}</p>
-                </div>
-                {svc.type === "online" ? (
-                  <Video className="size-5 text-dusty-600" />
-                ) : (
-                  <MapPin className="size-5 text-sage-600" />
+    <section className="space-y-4" aria-labelledby="step-service">
+      <h2 id="step-service" className="text-lg font-semibold">
+        Pilih layanan
+      </h2>
+
+      {error ? (
+        <Alert variant="destructive">
+          <AlertTitle>Layanan belum bisa dimuat</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      ) : services === null ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Skeleton className="h-40 rounded-2xl" />
+          <Skeleton className="h-40 rounded-2xl" />
+        </div>
+      ) : services.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Belum ada layanan yang aktif saat ini.</p>
+      ) : (
+        <div role="radiogroup" className="grid gap-4 sm:grid-cols-2">
+          {services.map((svc) => {
+            const selected = selectedId === svc.id;
+            return (
+              <button
+                key={svc.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => onSelect(svc)}
+                className={cn(
+                  "rounded-2xl border bg-card p-5 text-left transition-colors outline-none hover:border-sage-400 focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  selected && "border-primary bg-sage-50 ring-2 ring-primary/20",
                 )}
-              </div>
-              <div className="mt-4 flex items-baseline gap-2">
-                <span className="text-xl font-semibold">
-                  {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(svc.price)}
-                </span>
-                <span className="text-sm text-muted-foreground">/ {svc.duration_minutes} menit</span>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <Badge variant={svc.type}>{svc.type === "online" ? "Online" : "Offline"}</Badge>
+                  {svc.type === "online" ? (
+                    <Video className="size-5 text-dusty-600" aria-hidden />
+                  ) : (
+                    <MapPin className="size-5 text-sage-600" aria-hidden />
+                  )}
+                </div>
+                <h3 className="mt-3 font-semibold">{svc.name}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{svc.short_description}</p>
+                <p className="mt-4">
+                  <span className="text-xl font-semibold">{formatRupiah(svc.price)}</span>
+                  <span className="text-sm text-muted-foreground"> / {svc.duration_minutes} menit</span>
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
 
+// ---------------------------------------------------------------------------
+// Step 1 — schedule
+// ---------------------------------------------------------------------------
 function ScheduleStep({
-  date,
-  time,
-  availableDates,
-  slots,
+  days,
   loading,
+  error,
+  date,
+  slot,
   onDateSelect,
-  onTimeSelect,
+  onSlotSelect,
+  onRetry,
 }: {
-  date: string;
-  time: string;
-  availableDates: string[];
-  slots: { startWib: string; endWib: string; start: Date }[];
+  days: Record<string, Slot[]>;
   loading: boolean;
+  error: string | null;
+  date: string;
+  slot: Slot | null;
   onDateSelect: (date: string) => void;
-  onTimeSelect: (time: string) => void;
+  onSlotSelect: (slot: Slot) => void;
+  onRetry: () => void;
 }) {
-  const selectedDate = date ? new Date(date + "T00:00:00") : undefined;
+  const availableDates = Object.keys(days).sort();
+  const selectedDate = date ? new Date(`${date}T00:00:00`) : undefined;
+  const firstAvailable = availableDates[0] ? new Date(`${availableDates[0]}T00:00:00`) : new Date();
+  const slots = date ? (days[date] ?? []) : [];
 
   return (
-    <div className="space-y-6">
-      <h2 className="font-semibold text-lg">Pilih Jadwal</h2>
-      
-      <div className="grid gap-6 md:grid-cols-2">
+    <section className="space-y-5" aria-labelledby="step-schedule">
+      <div>
+        <h2 id="step-schedule" className="text-lg font-semibold">
+          Pilih tanggal dan jam
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">Semua waktu dalam WIB. Hanya slot yang masih kosong yang ditampilkan.</p>
+      </div>
+
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription className="flex flex-wrap items-center gap-3">
+            {error}
+            <Button type="button" size="sm" variant="outline" onClick={onRetry}>
+              Coba lagi
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div className="grid gap-6 md:grid-cols-[1fr_1fr]">
+        <Card>
+          <CardContent className="p-4">
+            {loading && availableDates.length === 0 ? (
+              <Skeleton className="h-72 w-full rounded-xl" />
+            ) : (
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                defaultMonth={selectedDate ?? firstAvailable}
+                disabled={(d) => !days[format(d, "yyyy-MM-dd")]}
+                onSelect={(d) => d && onDateSelect(format(d, "yyyy-MM-dd"))}
+              />
+            )}
+          </CardContent>
+        </Card>
+
         <div>
-          <Label className="mb-2 block">Tanggal</Label>
-          <Calendar
-            mode="single"
-            selected={selectedDate}
-            defaultMonth={selectedDate ?? new Date()}
-            disabled={(d) => {
-              const iso = format(d, "yyyy-MM-dd");
-              return !availableDates.includes(iso);
-            }}
-            onSelect={(d) => {
-              if (d) onDateSelect(format(d, "yyyy-MM-dd"));
-            }}
-          />
-        </div>
-        
-        <div>
-          <Label className="mb-2 block">Jam Tersedia</Label>
+          <Label className="mb-3 flex items-center gap-2">
+            <Clock className="size-4 text-muted-foreground" aria-hidden />
+            {date ? formatDateLong(date) : "Jam tersedia"}
+          </Label>
           {loading ? (
-            <div className="flex h-48 items-center justify-center">
-              <LoaderCircle className="size-6 animate-spin text-muted-foreground" />
-            </div>
-          ) : slots.length === 0 ? (
-            <div className="flex h-48 items-center justify-center text-muted-foreground">
-              {date ? "Tidak ada slot tersedia untuk tanggal ini" : "Pilih tanggal terlebih dahulu"}
-            </div>
-          ) : (
             <div className="grid grid-cols-3 gap-2">
-              {slots.map((slot) => (
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-10 rounded-full" />
+              ))}
+            </div>
+          ) : !error && availableDates.length === 0 ? (
+            <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+              Belum ada jadwal kosong dalam periode booking. Silakan cek kembali nanti.
+            </p>
+          ) : !date ? (
+            <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+              Pilih tanggal yang tersedia di kalender.
+            </p>
+          ) : slots.length === 0 ? (
+            <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+              Tidak ada slot kosong pada tanggal ini.
+            </p>
+          ) : (
+            <div role="radiogroup" aria-label="Jam tersedia" className="grid grid-cols-3 gap-2">
+              {slots.map((s) => (
                 <Button
-                  key={slot.startWib}
-                  variant={time === slot.startWib ? "default" : "outline"}
+                  key={s.startAt}
+                  type="button"
+                  role="radio"
+                  aria-checked={slot?.startAt === s.startAt}
+                  variant={slot?.startAt === s.startAt ? "default" : "outline"}
                   size="sm"
-                  onClick={() => onTimeSelect(slot.startWib)}
+                  onClick={() => onSlotSelect(s)}
                 >
-                  {slot.startWib}
+                  {displayClock(s.time)}
                 </Button>
               ))}
             </div>
           )}
+          {slot && (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Dipilih: <span className="font-medium text-foreground">{formatTimeWib(slot.startAt)}–{formatTimeWib(slot.endAt)} WIB</span>
+            </p>
+          )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
-function IdentityStep({
-  defaultValues,
-  onSubmit,
-}: {
-  defaultValues: ClientInfo;
-  onSubmit: (data: ClientInfo) => void;
-}) {
-  const form = useForm<ClientInfo>({
-    resolver: zodResolver(clientInfoSchema),
-    defaultValues,
-  });
+// ---------------------------------------------------------------------------
+// Step 2 — identity
+// ---------------------------------------------------------------------------
+function IdentityStep({ form, policy }: { form: FormApi; policy: Policy | null }) {
+  const dob = form.watch("client.date_of_birth");
+  const age = dob ? ageFromDateOfBirth(dob) : null;
+  const underage = policy !== null && age !== null && age < policy.minClientAge;
 
   return (
-    <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-        <h2 className="font-semibold text-lg">Informasi Pribadi</h2>
-        
-        <div className="grid gap-5 sm:grid-cols-2">
-          <FormField
-            control={form.control}
-            name="full_name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Nama lengkap</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="Nama lengkap" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          
-          <FormField
-            control={form.control}
-            name="nickname"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel optional>Nama panggilan</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="Nama panggilan" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+    <section className="space-y-5" aria-labelledby="step-identity">
+      <div>
+        <h2 id="step-identity" className="text-lg font-semibold">
+          Data diri
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">Hanya data yang dibutuhkan untuk administrasi dan menghubungimu.</p>
+      </div>
 
+      <div className="grid gap-5 sm:grid-cols-2">
         <FormField
           control={form.control}
-          name="email"
+          name="client.full_name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email</FormLabel>
+              <FormLabel>Nama lengkap</FormLabel>
               <FormControl>
-                <Input type="email" {...field} placeholder="email@contoh.com" />
+                <Input {...field} autoComplete="name" placeholder="Sesuai identitas" />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-
         <FormField
           control={form.control}
-          name="phone"
+          name="client.nickname"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel optional>Nama panggilan</FormLabel>
+              <FormControl>
+                <Input {...field} autoComplete="nickname" placeholder="Bagaimana kamu ingin disapa" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <FormField
+          control={form.control}
+          name="client.date_of_birth"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Tanggal lahir</FormLabel>
+              <FormControl>
+                <Input {...field} type="date" max={todayWib()} autoComplete="bday" />
+              </FormControl>
+              <FormDescription>
+                {age !== null ? `Usia: ${age} tahun` : "Digunakan untuk verifikasi batas usia layanan."}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="client.gender"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel optional>Jenis kelamin</FormLabel>
+              <RadioGroup value={field.value ?? ""} onValueChange={field.onChange} className="grid gap-2">
+                {GENDER_OPTIONS.map((o) => (
+                  <RadioCard key={o.value} value={o.value} id={`gender-${o.value}`} label={o.label} className="p-2.5" />
+                ))}
+              </RadioGroup>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
+
+      {underage && policy && (
+        <Alert variant="warning">
+          <AlertTitle>Batas usia layanan</AlertTitle>
+          <AlertDescription>
+            {policy.underagePolicy ||
+              `Booking online diperuntukkan bagi klien berusia ${policy.minClientAge} tahun ke atas. Silakan hubungi psikolog terlebih dahulu.`}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <FormField
+          control={form.control}
+          name="client.phone"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Nomor WhatsApp</FormLabel>
               <FormControl>
-                <Input {...field} placeholder="08xxxxxxxxxx" />
+                <Input {...field} type="tel" inputMode="tel" autoComplete="tel" placeholder="081234567890" />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
+        <FormField
+          control={form.control}
+          name="client.email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Email</FormLabel>
+              <FormControl>
+                <Input {...field} type="email" autoComplete="email" placeholder="nama@email.com" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <FormField
-            control={form.control}
-            name="date_of_birth"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel optional>Tanggal lahir</FormLabel>
-                <FormControl>
-                  <Input type="date" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          
-          <FormField
-            control={form.control}
-            name="occupation"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel optional>Pekerjaan / Status</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="Contoh: Mahasiswa" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <div className="flex justify-between pt-4">
-          <Button type="button" variant="ghost" onClick={() => form.handleSubmit(onSubmit)()}>
-            <ChevronLeft className="size-4" />
-            Kembali
-          </Button>
-          <Button type="submit">Lanjutkan</Button>
-        </div>
-      </form>
-    </FormProvider>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <FormField
+          control={form.control}
+          name="client.city"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel optional>Domisili</FormLabel>
+              <FormControl>
+                <Input {...field} autoComplete="address-level2" placeholder="Kota" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="client.occupation"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel optional>Pekerjaan / status pendidikan</FormLabel>
+              <FormControl>
+                <Input {...field} placeholder="Contoh: karyawan, mahasiswa" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
+    </section>
   );
 }
 
-function ScreeningStep({
-  defaultCategories,
-  defaultScreening,
-  onSubmit,
-}: {
-  defaultCategories: ConsultationCategories;
-  defaultScreening: Screening;
-  onSubmit: (categories: ConsultationCategories, screening: Screening) => void;
-}) {
-  const categoriesForm = useForm<ConsultationCategories>({
-    resolver: zodResolver(consultationCategoriesSchema),
-    defaultValues: defaultCategories,
-  });
-
-  const screeningForm = useForm<Screening>({
-    resolver: zodResolver(screeningSchema),
-    defaultValues: defaultScreening,
-  });
-
-  const handleSubmit = () => {
-    const cat = categoriesForm.getValues();
-    const scr = screeningForm.getValues();
-    
-    categoriesForm.clearErrors();
-    screeningForm.clearErrors();
-    
-    const catValid = consultationCategoriesSchema.safeParse(cat);
-    const scrValid = screeningSchema.safeParse(scr);
-    
-    if (!catValid.success) {
-      categoriesForm.trigger();
-      return;
-    }
-    if (!scrValid.success) {
-      screeningForm.trigger();
-      return;
-    }
-    
-    onSubmit(catValid.data, scrValid.data);
-  };
+// ---------------------------------------------------------------------------
+// Step 3 — consultation categories
+// ---------------------------------------------------------------------------
+function NeedsStep({ form }: { form: FormApi }) {
+  const selected = form.watch("categories.categories") ?? [];
 
   return (
-    <div className="space-y-6">
+    <section className="space-y-5" aria-labelledby="step-needs">
       <div>
-        <h2 className="font-semibold text-lg">Informasi Konsultasi</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Ceritakan secara singkat kebutuhan konsultasimu. Informasi ini membantu psikolog mempersiapkan sesi.
-        </p>
-      </div>
-
-      <div className="space-y-4">
-        <Label>Apa yang membuat kamu ingin melakukan konsultasi?</Label>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {CONSULTATION_CATEGORIES.map((cat) => (
-            <label
-              key={cat}
-              className="flex cursor-pointer items-center gap-2 rounded-lg border p-3 hover:bg-muted/50"
-            >
-              <Checkbox
-                checked={categoriesForm.watch("categories")?.includes(cat)}
-                onCheckedChange={(checked) => {
-                  const current = categoriesForm.getValues("categories") ?? [];
-                  if (checked) {
-                    categoriesForm.setValue("categories", [...current, cat]);
-                  } else {
-                    categoriesForm.setValue("categories", current.filter((c) => c !== cat));
-                  }
-                }}
-              />
-              <span className="text-sm">{cat}</span>
-            </label>
-          ))}
-        </div>
-        {categoriesForm.formState.errors.categories && (
-          <p className="text-sm text-destructive">{categoriesForm.formState.errors.categories.message}</p>
-        )}
-        
-        {categoriesForm.watch("categories")?.includes("Lainnya") && (
-          <FormField
-            control={categoriesForm.control}
-            name="other_category"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Jelaskan kategori lainnya</FormLabel>
-                <FormControl>
-                  <Input {...field} placeholder="Kategori lainnya" />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        )}
+        <h2 id="step-needs" className="text-lg font-semibold">
+          Apa yang membuat kamu ingin melakukan konsultasi?
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">Boleh pilih lebih dari satu. Pilihan ini bukan diagnosis.</p>
       </div>
 
       <FormField
-        control={screeningForm.control}
-        name="initial_story"
+        control={form.control}
+        name="categories.categories"
+        render={({ field }) => (
+          <FormItem>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {CONSULTATION_CATEGORIES.map((cat) => {
+                const checked = field.value?.includes(cat) ?? false;
+                const id = `cat-${cat.replace(/\W+/g, "-")}`;
+                return (
+                  <label
+                    key={cat}
+                    htmlFor={id}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-3 rounded-xl border bg-card p-3.5 transition-colors hover:border-sage-400",
+                      checked && "border-primary bg-sage-50",
+                    )}
+                  >
+                    <Checkbox
+                      id={id}
+                      checked={checked}
+                      onCheckedChange={(v) => {
+                        const current = field.value ?? [];
+                        field.onChange(v === true ? [...current, cat] : current.filter((c) => c !== cat));
+                      }}
+                    />
+                    <span className="text-sm">{cat}</span>
+                  </label>
+                );
+              })}
+            </div>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+
+      {selected.includes("Lainnya") && (
+        <FormField
+          control={form.control}
+          name="categories.other_category"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Kategori lainnya</FormLabel>
+              <FormControl>
+                <Input {...field} maxLength={200} placeholder="Tuliskan singkat" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      )}
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Step 4 — initial screening
+// ---------------------------------------------------------------------------
+function ScreeningStep({ form }: { form: FormApi }) {
+  const story = form.watch("screening.initial_story") ?? "";
+  const expectation = form.watch("screening.consultation_expectation") ?? "";
+
+  return (
+    <section className="space-y-6" aria-labelledby="step-screening">
+      <div>
+        <h2 id="step-screening" className="text-lg font-semibold">
+          Screening awal
+        </h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+          Informasi yang kamu bagikan akan digunakan oleh psikolog untuk memahami gambaran awal kebutuhan konsultasimu dan
+          mempersiapkan sesi. Kamu tidak perlu menceritakan hal yang belum nyaman untuk dibagikan. Informasi ini hanya dapat
+          diakses oleh pihak yang berwenang sesuai{" "}
+          <Link href="/kebijakan-privasi" target="_blank" className="text-primary underline underline-offset-2">
+            kebijakan privasi
+          </Link>
+          .
+        </p>
+      </div>
+
+      <FormField
+        control={form.control}
+        name="screening.initial_story"
         render={({ field }) => (
           <FormItem>
             <FormLabel>Bisa ceritakan sedikit mengenai situasi atau permasalahan yang sedang kamu hadapi?</FormLabel>
             <FormControl>
               <Textarea
                 {...field}
+                rows={7}
+                maxLength={3000}
                 placeholder="Kamu bisa mulai dari situasi yang terjadi, apa yang kamu rasakan, atau hal yang paling mengganggu pikiranmu. Ceritakan secukupnya sesuai kenyamananmu."
-                rows={5}
               />
             </FormControl>
-            <FormDescription>{field.value?.length ?? 0} / 3000 karakter</FormDescription>
+            <FormDescription className="text-right">{story.length} / 3000 karakter</FormDescription>
             <FormMessage />
           </FormItem>
         )}
       />
 
       <FormField
-        control={screeningForm.control}
-        name="problem_duration"
+        control={form.control}
+        name="screening.problem_duration"
         render={({ field }) => (
           <FormItem>
             <FormLabel>Sejak kapan kamu mulai mengalami situasi tersebut?</FormLabel>
-            <RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-2 sm:grid-cols-2">
-              {PROBLEM_DURATIONS.map((d) => (
-                <RadioCard key={d.value} value={d.value} id={`duration-${d.value}`} label={d.label} />
+            <RadioGroup value={field.value ?? ""} onValueChange={field.onChange} className="grid gap-2 sm:grid-cols-2">
+              {PROBLEM_DURATIONS.map((o) => (
+                <RadioCard key={o.value} value={o.value} id={`duration-${o.value}`} label={o.label} />
               ))}
             </RadioGroup>
             <FormMessage />
@@ -689,14 +857,14 @@ function ScreeningStep({
       />
 
       <FormField
-        control={screeningForm.control}
-        name="daily_activity_impact"
+        control={form.control}
+        name="screening.daily_activity_impact"
         render={({ field }) => (
           <FormItem>
             <FormLabel>Seberapa besar situasi tersebut memengaruhi aktivitas sehari-hari?</FormLabel>
-            <RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-2 sm:grid-cols-2">
-              {DAILY_IMPACT_LEVELS.map((d) => (
-                <RadioCard key={d.value} value={d.value} id={`impact-${d.value}`} label={d.label} />
+            <RadioGroup value={field.value ?? ""} onValueChange={field.onChange} className="grid gap-2 sm:grid-cols-2">
+              {DAILY_IMPACT_LEVELS.map((o) => (
+                <RadioCard key={o.value} value={o.value} id={`impact-${o.value}`} label={o.label} />
               ))}
             </RadioGroup>
             <FormMessage />
@@ -705,14 +873,16 @@ function ScreeningStep({
       />
 
       <FormField
-        control={screeningForm.control}
-        name="previous_consultation"
+        control={form.control}
+        name="screening.previous_consultation"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Apakah sebelumnya kamu pernah melakukan konsultasi dengan psikolog atau profesional kesehatan mental?</FormLabel>
-            <RadioGroup value={field.value} onValueChange={field.onChange} className="flex gap-4">
-              {PREVIOUS_CONSULTATION_OPTIONS.map((d) => (
-                <RadioCard key={d.value} value={d.value} id={`prev-${d.value}`} label={d.label} />
+            <FormLabel>
+              Apakah sebelumnya kamu pernah melakukan konsultasi dengan psikolog atau profesional kesehatan mental?
+            </FormLabel>
+            <RadioGroup value={field.value ?? ""} onValueChange={field.onChange} className="grid gap-2 sm:grid-cols-3">
+              {PREVIOUS_CONSULTATION_OPTIONS.map((o) => (
+                <RadioCard key={o.value} value={o.value} id={`prev-${o.value}`} label={o.label} />
               ))}
             </RadioGroup>
             <FormMessage />
@@ -721,160 +891,256 @@ function ScreeningStep({
       />
 
       <FormField
-        control={screeningForm.control}
-        name="consultation_expectation"
+        control={form.control}
+        name="screening.consultation_expectation"
         render={({ field }) => (
           <FormItem>
             <FormLabel optional>Apa yang ingin kamu dapatkan atau pahami melalui sesi konsultasi ini?</FormLabel>
             <FormControl>
-              <Textarea {...field} placeholder="Tuliskan harapanmu dari sesi konsultasi..." rows={3} />
+              <Textarea {...field} rows={4} maxLength={1500} placeholder="Tuliskan harapanmu dari sesi ini" />
             </FormControl>
+            <FormDescription className="text-right">{expectation.length} / 1500 karakter</FormDescription>
             <FormMessage />
           </FormItem>
         )}
       />
 
-      <div className="flex justify-between pt-4">
-        <Button type="button" variant="ghost" onClick={handleSubmit}>
-          <ChevronLeft className="size-4" />
-          Kembali
-        </Button>
-        <Button onClick={handleSubmit}>Lanjutkan</Button>
-      </div>
+      <Alert variant="info">
+        <AlertDescription>
+          Formulir ini tidak dipantau secara real-time dan bukan layanan darurat. Jika kamu atau orang lain dalam bahaya,
+          hubungi 112 atau datang ke IGD rumah sakit terdekat.{" "}
+          <Link href="/disclaimer-darurat" target="_blank" className="underline underline-offset-2">
+            Info layanan darurat
+          </Link>
+        </AlertDescription>
+      </Alert>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Step 5 — review & consent
+// ---------------------------------------------------------------------------
+const CONSENT_ITEMS: { name: FieldPath<IntakeFormInput>; label: React.ReactNode }[] = [
+  {
+    name: "consents.data_processing",
+    label: "Saya menyetujui pemrosesan data pribadi saya untuk keperluan administrasi dan layanan konseling.",
+  },
+  {
+    name: "consents.screening_use",
+    label: "Saya menyetujui informasi screening digunakan oleh psikolog untuk mempersiapkan sesi konsultasi.",
+  },
+  {
+    name: "consents.privacy_policy",
+    label: (
+      <>
+        Saya telah membaca dan menyetujui{" "}
+        <Link href="/kebijakan-privasi" target="_blank" className="text-primary underline underline-offset-2">
+          Kebijakan Privasi
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    name: "consents.terms",
+    label: (
+      <>
+        Saya menyetujui{" "}
+        <Link href="/syarat-dan-ketentuan" target="_blank" className="text-primary underline underline-offset-2">
+          Syarat dan Ketentuan
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    name: "consents.cancellation_policy",
+    label: (
+      <>
+        Saya menyetujui{" "}
+        <Link href="/kebijakan-pembatalan" target="_blank" className="text-primary underline underline-offset-2">
+          Kebijakan Pembatalan dan Reschedule
+        </Link>
+        .
+      </>
+    ),
+  },
+];
+
+function labelOf(options: readonly { value: string; label: string }[], value: string | undefined) {
+  return options.find((o) => o.value === value)?.label ?? "-";
+}
+
+function ReviewStep({ form, service, slot }: { form: FormApi; service: Service; slot: Slot }) {
+  const v = form.getValues();
+  const categories = (v.categories.categories ?? []).map((c) =>
+    c === "Lainnya" && v.categories.other_category ? `Lainnya: ${v.categories.other_category}` : c,
+  );
+
+  return (
+    <section className="space-y-6" aria-labelledby="step-review">
+      <h2 id="step-review" className="text-lg font-semibold">
+        Periksa kembali sebelum mengirim
+      </h2>
+
+      <Card>
+        <CardContent className="p-0">
+          <dl className="divide-y divide-border/60">
+          <ReviewRow label="Layanan" value={service.name} />
+          <ReviewRow
+            label="Jadwal"
+            value={`${formatDateLong(slot.startAt)}, ${formatTimeWib(slot.startAt)}–${formatTimeWib(slot.endAt)} WIB`}
+          />
+          <ReviewRow label="Biaya" value={formatRupiah(service.price)} strong />
+          <ReviewRow label="Nama" value={v.client.full_name} />
+          <ReviewRow label="Kontak" value={`${v.client.phone} · ${v.client.email}`} />
+          <ReviewRow label="Kategori" value={categories.join(", ")} />
+          <ReviewRow label="Sejak kapan" value={labelOf(PROBLEM_DURATIONS, v.screening.problem_duration)} />
+          <ReviewRow label="Pengaruh ke aktivitas" value={labelOf(DAILY_IMPACT_LEVELS, v.screening.daily_activity_impact)} />
+          <ReviewRow label="Gambaran situasi" value={v.screening.initial_story} multiline />
+          {v.screening.consultation_expectation ? (
+            <ReviewRow label="Harapan" value={v.screening.consultation_expectation} multiline />
+          ) : null}
+        </dl>
+        </CardContent>
+      </Card>
+
+      <Alert variant="info">
+        <MessageCircle aria-hidden />
+        <AlertTitle>Pembayaran melalui WhatsApp</AlertTitle>
+        <AlertDescription>
+          Setelah kamu mengirim, slot ini akan ditahan sementara dan kamu diarahkan ke WhatsApp untuk mendapatkan informasi
+          pembayaran. Pesan WhatsApp hanya berisi nomor booking, nama, layanan, jadwal, dan biaya, tanpa isi screening.
+          Booking terkonfirmasi setelah pembayaran diverifikasi.
+        </AlertDescription>
+      </Alert>
+
+      <fieldset className="space-y-3">
+        <legend className="mb-1 font-medium">Persetujuan</legend>
+        {CONSENT_ITEMS.map((item) => (
+          <FormField
+            key={item.name}
+            control={form.control}
+            name={item.name}
+            render={({ field }) => (
+              <FormItem>
+                <div className="flex items-start gap-3">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value === true}
+                      onCheckedChange={(c) => field.onChange(c === true)}
+                      onBlur={field.onBlur}
+                      className="mt-0.5"
+                    />
+                  </FormControl>
+                  <FormLabel className="text-sm leading-relaxed font-normal">{item.label}</FormLabel>
+                </div>
+                <FormMessage className="pl-8" />
+              </FormItem>
+            )}
+          />
+        ))}
+      </fieldset>
+    </section>
+  );
+}
+
+function ReviewRow({
+  label,
+  value,
+  strong,
+  multiline,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+  multiline?: boolean;
+}) {
+  return (
+    <div className="grid gap-1 px-5 py-3 sm:grid-cols-[160px_1fr] sm:gap-4">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd
+        className={cn(
+          "text-sm",
+          strong && "font-semibold",
+          multiline && "line-clamp-6 whitespace-pre-line break-words text-muted-foreground",
+        )}
+      >
+        {value || "-"}
+      </dd>
     </div>
   );
 }
 
-function ReviewStep({
-  data,
-  consent,
-  onConsentChange,
-  onSubmit,
-  submitting,
-}: {
-  data: BookingData;
-  consent: Consent;
-  onConsentChange: (consent: Consent) => void;
-  onSubmit: () => void;
-  submitting: boolean;
-}) {
-  const [showEmergency, setShowEmergency] = React.useState(false);
-
+// ---------------------------------------------------------------------------
+// Done — hand over to WhatsApp
+// ---------------------------------------------------------------------------
+function BookingDone({ result, paymentExpiryMinutes }: { result: BookingResult; paymentExpiryMinutes?: number }) {
   return (
     <div className="space-y-6">
-      <h2 className="font-semibold text-lg">Konfirmasi Booking</h2>
+      <div className="text-center">
+        <CheckCircle2 className="mx-auto size-12 text-sage-600" aria-hidden />
+        <h2 className="mt-4 font-serif text-2xl">Booking kamu sudah kami terima</h2>
+        <p className="mt-2 text-muted-foreground">Satu langkah lagi: selesaikan pembayaran melalui WhatsApp.</p>
+      </div>
 
       <Card>
-        <CardContent className="space-y-4 p-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <p className="text-sm text-muted-foreground">Layanan</p>
-              <p className="font-medium">{data.serviceName}</p>
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Biaya</p>
-              <p className="font-medium">
-                {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(data.price)}
-              </p>
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Tanggal</p>
-              <p className="font-medium">{data.date ? formatDateLong(data.date) : "-"}</p>
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">Jam</p>
-              <p className="font-medium">{data.time ? `${data.time} WIB` : "-"}</p>
-            </div>
-          </div>
-          
-          <div className="border-t pt-4">
-            <p className="text-sm text-muted-foreground">Nama</p>
-            <p className="font-medium">{data.client.full_name}</p>
-            <p className="text-sm text-muted-foreground mt-2">Email</p>
-            <p className="font-medium">{data.client.email}</p>
-            <p className="text-sm text-muted-foreground mt-2">WhatsApp</p>
-            <p className="font-medium">{data.client.phone}</p>
-          </div>
+        <CardContent className="p-0">
+          <dl className="divide-y divide-border/60">
+          <ReviewRow label="No. booking" value={result.bookingNumber} strong />
+          <ReviewRow label="Layanan" value={result.serviceName} />
+          <ReviewRow
+            label="Jadwal"
+            value={`${formatDateLong(result.startAt)}, ${formatTimeWib(result.startAt)}–${formatTimeWib(result.endAt)} WIB`}
+          />
+          <ReviewRow label="Biaya" value={formatRupiah(result.amount)} strong />
+        </dl>
         </CardContent>
       </Card>
 
-      <div className="space-y-3">
-        <h3 className="font-medium">Persetujuan</h3>
-        
-        <label className="flex items-start gap-3">
-          <Checkbox
-            checked={consent.data_processing}
-            onCheckedChange={(checked) => onConsentChange({ ...consent, data_processing: checked as boolean })}
-          />
-          <span className="text-sm">
-            Saya menyetujui pemrosesan data pribadi saya sesuai{" "}
-            <a href="/kebijakan-privasi" className="text-primary underline" target="_blank">
-              Kebijakan Privasi
-            </a>.
-          </span>
-        </label>
-        
-        <label className="flex items-start gap-3">
-          <Checkbox
-            checked={consent.screening_use}
-            onCheckedChange={(checked) => onConsentChange({ ...consent, screening_use: checked as boolean })}
-          />
-          <span className="text-sm">
-            Saya memahami bahwa informasi yang saya sampaikan akan digunakan oleh psikolog untuk mempersiapkan sesi konsultasi.
-          </span>
-        </label>
-        
-        <label className="flex items-start gap-3">
-          <Checkbox
-            checked={consent.terms}
-            onCheckedChange={(checked) => onConsentChange({ ...consent, terms: checked as boolean })}
-          />
-          <span className="text-sm">
-            Saya menyetujui{" "}
-            <a href="/syarat-dan-ketentuan" className="text-primary underline" target="_blank">
-              Syarat dan Ketentuan
-            </a>.
-          </span>
-        </label>
-        
-        <label className="flex items-start gap-3">
-          <Checkbox
-            checked={consent.cancellation_policy}
-            onCheckedChange={(checked) => onConsentChange({ ...consent, cancellation_policy: checked as boolean })}
-          />
-          <span className="text-sm">
-            Saya menyetujui{" "}
-            <a href="/kebijakan-pembatalan" className="text-primary underline" target="_blank">
-              Kebijakan Pembatalan dan Reschedule
-            </a>.
-          </span>
-        </label>
-      </div>
-
       <Alert variant="warning">
+        <Clock aria-hidden />
+        <AlertTitle>Slot ditahan sampai {formatTimeWib(result.holdExpiresAt)} WIB</AlertTitle>
         <AlertDescription>
-          <strong>Penting:</strong> Layanan ini bukan layanan darurat. Jika kamu sedang mengalami krisis atau
-          membutuhkan bantuan segera, silakan hubungi layanan darurat setempat atau kunjungi IGD rumah sakit terdekat.
+          {paymentExpiryMinutes ? `Slot ditahan selama ${paymentExpiryMinutes} menit. ` : ""}
+          Jika pembayaran belum dikonfirmasi sampai batas waktu, slot bisa dilepas dan dipilih orang lain.
         </AlertDescription>
       </Alert>
 
-      <div className="flex justify-between pt-4">
-        <Button type="button" variant="ghost" disabled={submitting}>
-          <ChevronLeft className="size-4" />
-          Kembali
-        </Button>
-        <Button
-          disabled={!consent.data_processing || !consent.screening_use || !consent.terms || !consent.cancellation_policy || submitting}
-          onClick={onSubmit}
-        >
-          {submitting ? (
-            <>
-              <LoaderCircle className="size-4 animate-spin" />
-              Memproses...
-            </>
-          ) : (
-            "Bayar Sekarang"
-          )}
+      {result.whatsappUrl ? (
+        <div className="space-y-3 text-center">
+          <Button asChild size="lg" className="w-full sm:w-auto">
+            <a href={result.whatsappUrl} target="_blank" rel="noopener noreferrer">
+              <MessageCircle className="size-5" />
+              Lanjut ke WhatsApp untuk Pembayaran
+            </a>
+          </Button>
+          <p className="text-sm text-muted-foreground">
+            Pesan sudah terisi otomatis dengan nomor booking. Kamu cukup menekan kirim.
+          </p>
+        </div>
+      ) : (
+        <Alert variant="destructive">
+          <AlertTitle>Nomor WhatsApp pembayaran belum diatur</AlertTitle>
+          <AlertDescription>
+            Simpan nomor booking <strong>{result.bookingNumber}</strong>. Psikolog akan menghubungimu melalui nomor WhatsApp
+            atau email yang kamu isi.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <p className="flex items-start gap-2 text-sm text-muted-foreground">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+        Jawaban screening tersimpan di sistem dan hanya dapat dibaca oleh psikolog. Jangan kirim isi ceritamu lewat WhatsApp.
+      </p>
+
+      <div className="text-center">
+        <Button asChild variant="ghost">
+          <Link href="/">
+            <CalendarDays className="size-4" />
+            Kembali ke beranda
+          </Link>
         </Button>
       </div>
     </div>

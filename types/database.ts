@@ -1,6 +1,6 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
-export interface Database {
+export type Database = {
   public: {
     Tables: {
       profiles: {
@@ -35,6 +35,7 @@ export interface Database {
           phone?: string | null;
           updated_at?: string;
         };
+        Relationships: [];
       };
       practice_settings: {
         Row: {
@@ -122,6 +123,7 @@ export interface Database {
           updated_at?: string;
         };
         Update: Partial<PracticeSettingsInsert>;
+        Relationships: [];
       };
       services: {
         Row: {
@@ -161,6 +163,7 @@ export interface Database {
           updated_at?: string;
         };
         Update: Partial<ServicesInsert>;
+        Relationships: [];
       };
       availability_rules: {
         Row: {
@@ -184,6 +187,73 @@ export interface Database {
           updated_at?: string;
         };
         Update: Partial<AvailabilityRulesInsert>;
+        Relationships: [];
+      };
+      availability_overrides: {
+        Row: {
+          id: string;
+          date: string;
+          start_time: string;
+          end_time: string;
+          service_type: "online" | "offline" | null;
+          note: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          date: string;
+          start_time: string;
+          end_time: string;
+          service_type?: "online" | "offline" | null;
+          note?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["availability_overrides"]["Insert"]>;
+        Relationships: [];
+      };
+      blocked_periods: {
+        Row: {
+          id: string;
+          start_at: string;
+          end_at: string;
+          reason: string | null;
+          service_type: "online" | "offline" | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          start_at: string;
+          end_at: string;
+          reason?: string | null;
+          service_type?: "online" | "offline" | null;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["blocked_periods"]["Insert"]>;
+        Relationships: [];
+      };
+      audit_logs: {
+        Row: {
+          id: number;
+          actor_id: string | null;
+          actor_type: "staff" | "client" | "system" | "webhook";
+          action: string;
+          entity_type: string;
+          entity_id: string | null;
+          metadata: Json;
+          created_at: string;
+        };
+        Insert: {
+          actor_id?: string | null;
+          actor_type: "staff" | "client" | "system" | "webhook";
+          action: string;
+          entity_type: string;
+          entity_id?: string | null;
+          metadata?: Json;
+        };
+        Update: never;
+        Relationships: [];
       };
       bookings: {
         Row: {
@@ -228,6 +298,7 @@ export interface Database {
         };
         Insert: never; // Created via create_booking_hold() only
         Update: never;
+        Relationships: [];
       };
       clients: {
         Row: {
@@ -259,6 +330,7 @@ export interface Database {
           updated_at?: string;
         };
         Update: Partial<ClientsInsert>;
+        Relationships: [];
       };
       intake_responses: {
         Row: {
@@ -284,6 +356,7 @@ export interface Database {
         };
         Insert: never;
         Update: never;
+        Relationships: [];
       };
       payments: {
         Row: {
@@ -305,8 +378,21 @@ export interface Database {
           created_at: string;
           updated_at: string;
         };
-        Insert: never;
-        Update: never;
+        Insert: {
+          booking_id: string;
+          order_id: string;
+          amount: number;
+          provider?: string;
+          status?: "unpaid" | "pending" | "paid" | "failed" | "expired" | "refund_pending" | "refunded";
+          expires_at?: string | null;
+          metadata?: Json;
+        };
+        Update: {
+          snap_token?: string | null;
+          redirect_url?: string | null;
+          metadata?: Json;
+        };
+        Relationships: [];
       };
       notifications: {
         Row: {
@@ -339,6 +425,7 @@ export interface Database {
         };
         Insert: never;
         Update: never;
+        Relationships: [];
       };
       admin_alerts: {
         Row: {
@@ -353,9 +440,10 @@ export interface Database {
         };
         Insert: never;
         Update: never;
+        Relationships: [];
       };
     };
-    Views: {};
+    Views: { [_ in never]: never };
     Functions: {
       is_staff: { Args: Record<string, never>; Returns: boolean };
       is_psychologist: { Args: Record<string, never>; Returns: boolean };
@@ -426,8 +514,9 @@ export interface Database {
       payment_status: "unpaid" | "pending" | "paid" | "failed" | "expired" | "refund_pending" | "refunded";
       staff_role: "psychologist" | "assistant";
     };
+    CompositeTypes: { [_ in never]: never };
   };
-}
+};
 
 export type ProfilesRow = Database["public"]["Tables"]["profiles"]["Row"];
 export type ProfilesInsert = Database["public"]["Tables"]["profiles"]["Insert"];

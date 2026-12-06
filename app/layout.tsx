@@ -3,6 +3,7 @@ import "@/app/globals.css";
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Lora } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { siteConfig } from "@/config/site";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -16,37 +17,29 @@ const lora = Lora({
   display: "swap",
 });
 
+const fullName = `${siteConfig.psychologistName}, ${siteConfig.psychologistTitle}`;
+
 export const metadata: Metadata = {
   title: {
-    default: "Gusniar Octora Azhari, M.Psi., Psikolog | Konseling Online & Offline",
-    template: "%s — Gusniar Octora Azhari",
+    default: `${siteConfig.psychologistName}, Psikolog | Konseling Online & Offline`,
+    template: `%s | ${siteConfig.brandName}`,
   },
   description:
-    "Ruang aman untuk konseling individual secara online maupun tatap muka. Booking jadwal, pilih layanan, dan lakukan pembayaran secara mandiri.",
-  keywords: [
-    "psikolog",
-    "konseling",
-    "konseling online",
-    "konseling offline",
-    "terapi",
-    "kesehatan mental",
-    "psikolog Indonesia",
-    "Gusniar Octora Azhari",
-    "psikolog Agnes",
-  ],
-  authors: [{ name: "Gusniar Octora Azhari" }],
-  creator: "Gusniar Octora Azhari",
+    "Konseling individual secara online maupun tatap muka, dengan ruang yang aman, hangat, dan tanpa penghakiman. Lihat jadwal tersedia dan booking langsung.",
+  keywords: ["psikolog", "konseling", "konseling online", "konseling offline", "kesehatan mental", siteConfig.psychologistName],
+  authors: [{ name: fullName }],
+  creator: fullName,
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Gusniar Octora Azhari, M.Psi., Psikolog | Konseling Online & Offline",
-    description: "Ruang aman untuk konseling individual secara online maupun tatap muka.",
+    title: `${siteConfig.psychologistName}, Psikolog | Konseling Online & Offline`,
+    description: siteConfig.tagline,
     url: "/",
-    siteName: "Agnes Psychology",
+    siteName: siteConfig.brandName,
     locale: "id_ID",
     type: "website",
   },
-  twitter: { card: "summary_large_image", title: "Gusniar Octora Azhari, M.Psi., Psikolog", description: "Ruang aman untuk konseling individual." },
+  twitter: { card: "summary_large_image", title: fullName, description: siteConfig.tagline },
   robots: { index: true, follow: true },
 };
 

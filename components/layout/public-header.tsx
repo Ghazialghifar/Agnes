@@ -3,9 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Phone } from "lucide-react";
+import { Menu } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -25,9 +26,7 @@ export function PublicHeader() {
     <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
       <nav className="container-page flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="font-serif text-xl font-semibold tracking-tight">
-            [Nama Brand]
-          </span>
+          <span className="font-serif text-xl font-semibold tracking-tight">{siteConfig.brandName}</span>
         </Link>
 
         <ul className="hidden items-center gap-1 md:flex">
@@ -37,7 +36,7 @@ export function PublicHeader() {
                 href={item.href}
                 className={cn(
                   "rounded-full px-4 py-2 text-sm font-medium transition-colors",
-                  pathname === item.href
+                  (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href))
                     ? "bg-sage-100 text-sage-800"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
@@ -61,7 +60,7 @@ export function PublicHeader() {
             </SheetTrigger>
             <SheetContent side="left" className="w-[280px]">
               <SheetHeader>
-                <SheetTitle className="font-serif text-lg">[Nama Brand]</SheetTitle>
+                <SheetTitle className="font-serif text-lg">{siteConfig.brandName}</SheetTitle>
               </SheetHeader>
               <ul className="mt-6 flex flex-col gap-1">
                 {NAV_ITEMS.map((item) => (
@@ -71,7 +70,7 @@ export function PublicHeader() {
                       onClick={() => setOpen(false)}
                       className={cn(
                         "block rounded-lg px-4 py-3 text-[15px] font-medium transition-colors",
-                        pathname === item.href
+                        (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href))
                           ? "bg-sage-100 text-sage-800"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground",
                       )}

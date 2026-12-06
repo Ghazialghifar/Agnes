@@ -13,7 +13,9 @@ const supabaseOrigin = (() => {
 
 /**
  * Content Security Policy.
- * - Payment uses Midtrans Snap *redirect* mode, so no third-party script is loaded.
+ * - Payment is currently arranged over WhatsApp (plain links); Midtrans Snap
+ *   redirect mode, when enabled, also loads no third-party script.
+ * - The psychologist photo is served from ImageKit (ik.imagekit.io).
  * - Google Maps is embedded through an iframe on the contact page.
  * - 'unsafe-inline' for scripts is required by Next.js inline bootstrap scripts
  *   unless every page uses nonce-based dynamic rendering.
@@ -22,7 +24,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabaseOrigin} https://lh3.googleusercontent.com`.trim(),
+  `img-src 'self' data: blob: ${supabaseOrigin} https://ik.imagekit.io https://lh3.googleusercontent.com`.trim(),
   "font-src 'self' data:",
   `connect-src 'self' ${supabaseOrigin}${isDev ? " ws: http://localhost:*" : ""}`.trim(),
   "frame-src https://www.google.com https://maps.google.com",
@@ -60,9 +62,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
-    remotePatterns: supabaseOrigin
-      ? [{ protocol: "https", hostname: new URL(supabaseOrigin).hostname, pathname: "/storage/v1/object/public/**" }]
-      : [],
+    remotePatterns: [
+      { protocol: "https", hostname: "ik.imagekit.io", pathname: "/bvy564cc0/**" },
+      ...(supabaseOrigin
+        ? [{ protocol: "https" as const, hostname: new URL(supabaseOrigin).hostname, pathname: "/storage/v1/object/public/**" }]
+        : []),
+    ],
   },
   async headers() {
     return [

@@ -1,34 +1,25 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, CardContent } from "@/components/ui/card";
+import { MapPin, Video } from "lucide-react";
+
+import { siteConfig } from "@/config/site";
+import { getActiveServices } from "@/lib/supabase/public";
+import { formatRupiah } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Video, MapPin } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 
-const SERVICES = [
-  {
-    slug: "konseling-online",
-    name: "Konseling Individual Online",
-    type: "online" as const,
-    shortDescription: "Sesi konseling individual melalui video meeting dari tempat yang nyaman bagimu.",
-    description: "Sesi konseling individual yang dilakukan secara online untuk membantu kamu mengeksplorasi pikiran, perasaan, dan situasi yang sedang dihadapi dari tempat yang nyaman bagimu.",
-    duration: 60,
-    price: 150000,
-    terms: "Pastikan koneksi internet stabil dan kamu berada di ruang yang privat selama sesi. Tautan meeting dikirim melalui email setelah pembayaran terkonfirmasi.",
-  },
-  {
-    slug: "konseling-offline",
-    name: "Konseling Individual Offline",
-    type: "offline" as const,
-    shortDescription: "Sesi konseling individual secara tatap muka di ruang praktik.",
-    description: "Sesi konseling individual secara tatap muka dalam ruang yang privat dan nyaman.",
-    duration: 60,
-    price: 150000,
-    location: "Senin - Jumat, 09.00 - 11.00 & 13.00 - 16.00",
-    terms: "Harap datang 5–10 menit sebelum sesi dimulai. Keterlambatan tidak menambah durasi sesi.",
-  },
-];
+export const metadata: Metadata = {
+  title: "Layanan & Tarif",
+  description: "Konseling individual online dan offline: durasi, tarif, dan ketentuan layanan.",
+  alternates: { canonical: "/layanan" },
+};
 
-export default function LayananPage() {
+export const revalidate = 300;
+
+export default async function LayananPage() {
+  const services = await getActiveServices();
+
   return (
     <div className="py-10 md:py-14">
       <div className="container-page">
@@ -38,54 +29,78 @@ export default function LayananPage() {
             Konseling individual secara online atau tatap muka, sesuai kebutuhanmu.
           </p>
 
-          <div className="mt-10 space-y-6">
-            {SERVICES.map((service) => (
-              <Card key={service.slug}>
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <Badge variant={service.type === "online" ? "online" : "offline"}>
-                        {service.type === "online" ? "Online" : "Offline"}
-                      </Badge>
-                      <h2 className="mt-2 text-xl font-semibold">{service.name}</h2>
-                    </div>
-                    {service.type === "online" ? (
-                      <Video className="size-6 text-dusty-600" />
-                    ) : (
-                      <MapPin className="size-6 text-sage-600" />
-                    )}
-                  </div>
+          {!services ? (
+            <p className="mt-10 rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+              Informasi layanan sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.
+            </p>
+          ) : services.length === 0 ? (
+            <p className="mt-10 text-center text-sm text-muted-foreground">Belum ada layanan yang aktif saat ini.</p>
+          ) : (
+            <div className="mt-10 space-y-6">
+              {services.map((svc) => {
+                const location = svc.type === "offline" ? svc.location || siteConfig.practiceAddress : "";
+                return (
+                  <Card key={svc.id}>
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <Badge variant={svc.type}>{svc.type === "online" ? "Online" : "Offline"}</Badge>
+                          <h2 className="mt-2 text-xl font-semibold">{svc.name}</h2>
+                        </div>
+                        {svc.type === "online" ? (
+                          <Video className="size-6 text-dusty-600" aria-hidden />
+                        ) : (
+                          <MapPin className="size-6 text-sage-600" aria-hidden />
+                        )}
+                      </div>
 
-                  <p className="mt-4 text-muted-foreground">{service.description}</p>
+                      <p className="mt-4 leading-relaxed text-muted-foreground">{svc.description}</p>
 
-                  <ul className="mt-4 space-y-2 text-sm">
-                    <li className="flex gap-3">
-                      <span className="text-muted-foreground">Durasi:</span>
-                      <span className="font-medium">{service.duration} menit</span>
-                    </li>
-                    <li className="flex gap-3">
-                      <span className="text-muted-foreground">Biaya:</span>
-                      <span className="font-medium">
-                        {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(service.price)}
-                      </span>
-                    </li>
-                    {service.location && (
-                      <li className="flex gap-3">
-                        <span className="text-muted-foreground">Lokasi:</span>
-                        <span className="font-medium">{service.location}</span>
-                      </li>
-                    )}
-                  </ul>
+                      <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-3">
+                        <div>
+                          <dt className="text-muted-foreground">Durasi</dt>
+                          <dd className="font-medium">{svc.duration_minutes} menit</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">Biaya</dt>
+                          <dd className="font-medium">{formatRupiah(svc.price)} / sesi</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted-foreground">{svc.type === "online" ? "Media" : "Lokasi"}</dt>
+                          <dd className="font-medium">
+                            {svc.type === "online"
+                              ? svc.meeting_platform || "Video meeting"
+                              : location || "Alamat dikirim setelah booking terkonfirmasi"}
+                          </dd>
+                        </div>
+                      </dl>
 
-                  <p className="mt-4 text-sm text-muted-foreground">{service.terms}</p>
+                      {svc.terms && <p className="mt-4 text-sm text-muted-foreground">{svc.terms}</p>}
 
-                  <Button asChild className="mt-6">
-                    <Link href={`/booking?service=${service.slug}`}>Booking Konsultasi</Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                      <div className="mt-6 flex flex-wrap gap-3">
+                        <Button asChild>
+                          <Link href={`/booking?service=${svc.slug}`}>
+                            {svc.type === "online" ? "Pilih Konseling Online" : "Pilih Konseling Offline"}
+                          </Link>
+                        </Button>
+                        <Button asChild variant="outline">
+                          <Link href={`/booking?service=${svc.slug}`}>Lihat jadwal tersedia</Link>
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            Ketentuan perubahan jadwal dan pembatalan ada di{" "}
+            <Link href="/kebijakan-pembatalan" className="underline underline-offset-2">
+              Kebijakan Pembatalan
+            </Link>
+            .
+          </p>
         </div>
       </div>
     </div>

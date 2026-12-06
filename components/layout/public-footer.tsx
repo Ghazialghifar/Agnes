@@ -1,86 +1,115 @@
 import Link from "next/link";
-import { Mail, Phone } from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
 
-// Custom Instagram icon (brand icons removed from lucide-react)
-function Instagram({ className }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
-  );
-}
+import { siteConfig, whatsappLink, formatWhatsappDisplay } from "@/config/site";
+import { HELP_WHATSAPP_MESSAGE } from "@/lib/booking/whatsapp";
+import { InstagramIcon } from "@/components/icons/instagram";
 
 const FOOTER_NAV = [
   { href: "/tentang", label: "Tentang" },
   { href: "/layanan", label: "Layanan" },
+  { href: "/booking", label: "Booking Konsultasi" },
   { href: "/faq", label: "FAQ" },
   { href: "/kontak", label: "Kontak" },
+];
+
+const LEGAL_NAV = [
   { href: "/kebijakan-privasi", label: "Kebijakan Privasi" },
   { href: "/syarat-dan-ketentuan", label: "Syarat & Ketentuan" },
   { href: "/kebijakan-pembatalan", label: "Kebijakan Pembatalan" },
+  { href: "/disclaimer-darurat", label: "Disclaimer Darurat" },
 ];
 
 export function PublicFooter() {
+  const wa = whatsappLink(HELP_WHATSAPP_MESSAGE);
+
   return (
     <footer className="border-t border-border/40 bg-cream">
-      <div className="container-page py-10">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-          <div className="lg:col-span-2">
+      <div className="container-page py-12">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+          <div>
             <Link href="/" className="font-serif text-xl font-semibold">
-              Agnes Psychology
+              {siteConfig.brandName}
             </Link>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-              Gusniar Octora Azhari, M.Psi., Psikolog. Konseling individual secara online dan offline dalam
-              ruang yang aman, hangat, dan tanpa penghakiman.
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              {siteConfig.psychologistName}, {siteConfig.psychologistTitle}. Konseling individual secara online dan
+              offline dalam ruang yang aman, hangat, dan tanpa penghakiman.
             </p>
           </div>
 
-          <div>
+          <nav aria-label="Navigasi footer">
             <h3 className="text-sm font-semibold">Navigasi</h3>
             <ul className="mt-3 space-y-2">
               {FOOTER_NAV.map((item) => (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                  >
+                  <Link href={item.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
                     {item.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
+
+          <nav aria-label="Informasi legal">
+            <h3 className="text-sm font-semibold">Informasi</h3>
+            <ul className="mt-3 space-y-2">
+              {LEGAL_NAV.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           <div>
             <h3 className="text-sm font-semibold">Kontak</h3>
             <ul className="mt-3 space-y-3">
               <li>
                 <a
-                  href="https://instagram.com/agnira_"
+                  href={siteConfig.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
                 >
-                  <Instagram className="size-4" />
-                  @agnira_
+                  <InstagramIcon className="size-4" />@{siteConfig.instagramHandle}
                 </a>
               </li>
+              {wa && (
+                <li>
+                  <a
+                    href={wa}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    <MessageCircle className="size-4" aria-hidden />
+                    {formatWhatsappDisplay()}
+                  </a>
+                </li>
+              )}
+              {siteConfig.email && (
+                <li>
+                  <a
+                    href={`mailto:${siteConfig.email}`}
+                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+                  >
+                    <Mail className="size-4" aria-hidden />
+                    {siteConfig.email}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-border/40 pt-6 text-center">
+        <div className="mt-10 space-y-2 border-t border-border/40 pt-6 text-center">
           <p className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Agnes Psychology. Seluruh hak cipta dilindungi.
+            Layanan ini bukan layanan darurat. Dalam keadaan darurat, hubungi 112 atau IGD rumah sakit terdekat.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            © {new Date().getFullYear()} {siteConfig.brandName}. Seluruh hak cipta dilindungi.
           </p>
         </div>
       </div>

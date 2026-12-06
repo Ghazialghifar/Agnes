@@ -1,38 +1,55 @@
-import { createServiceClient } from "@/lib/supabase/server";
-import { wibDateToIsoDate, wibTimeToDate, addDays, todayWib } from "@/lib/datetime";
-import type { ServicesRow, AvailabilityRulesRow, ServiceType } from "@/types/database";
+import "server-only";
 
-interface BusyInterval {
-  start_at: string;
-  end_at: string;
-  kind: string;
-  service_type: ServiceType | null;
+import { createServiceClient } from "@/lib/supabase/server";
+import { addDays, todayWib, weekdayOf, wibClockOf, wibStartOfDay, wibTimeToDate } from "@/lib/datetime";
+import type { ServiceType } from "@/types/database";
+
+/**
+ * Slot generator.
+ *
+ * For each WIB date in range:
+ *   1. Working windows = date-specific overrides if any exist for that date
+ *      (and service type), otherwise the weekly availability_rules.
+ *   2. Inside each window, candidate starts are spaced by duration + buffer.
+ *      A session must END inside the window; its trailing buffer may extend
+ *      past it (the buffer only protects the next session).
+ *   3. A candidate is dropped if [start, end + buffer) overlaps an existing
+ *      active booking (whose busy interval already includes its own buffer),
+ *      or [start, end) overlaps a blocked period for this service type.
+ *   4. Booking window: start >= now + min_notice_hours and
+ *      date <= today + max_advance_days.
+ *
+ * The database (create_booking_hold + exclusion constraint) re-validates
+ * every reservation, so this is a display aid, not the source of truth.
+ */
+
+export interface AvailableSlot {
+  /** WIB wall-clock start, "HH:mm" */
+  time: string;
+  startAt: string;
+  endAt: string;
 }
 
-interface RawRule {
-  weekday: number;
+export interface DayAvailability {
+  date: string;
+  slots: AvailableSlot[];
+}
+
+interface Window {
   start_time: string;
   end_time: string;
   service_type: ServiceType | null;
 }
 
-export interface AvailableSlot {
-  start: Date;
-  end: Date;
-  startWib: string;
-  endWib: string;
+interface Busy {
+  start: number;
+  end: number;
+  kind: string;
+  service_type: ServiceType | null;
 }
 
-export interface DayAvailability {
-  date: string;
-  weekday: number;
-  slots: AvailableSlot[];
-}
+const MAX_RANGE_DAYS = 62;
 
-/**
- * Compute available slots for a given date range and service type.
- * Rules are fetched once; busy intervals are fetched per-day window.
- */
 export async function getAvailableSlots(params: {
   serviceId: string;
   fromDate: string;
@@ -40,121 +57,87 @@ export async function getAvailableSlots(params: {
 }): Promise<DayAvailability[]> {
   const supabase = createServiceClient();
 
-  const { data: service, error: svcErr } = await supabase
-    .from("services")
-    .select("id, type, duration_minutes, buffer_minutes")
-    .eq("id", params.serviceId)
-    .eq("active", true)
-    .single<ServicesRow>();
+  const [{ data: service }, { data: settings }, { data: rules }] = await Promise.all([
+    supabase
+      .from("services")
+      .select("id, type, duration_minutes, buffer_minutes")
+      .eq("id", params.serviceId)
+      .eq("active", true)
+      .maybeSingle(),
+    supabase.from("practice_settings").select("min_notice_hours, max_advance_days").eq("id", 1).maybeSingle(),
+    supabase.from("availability_rules").select("weekday, start_time, end_time, service_type").eq("active", true),
+  ]);
 
-  if (svcErr || !service) return [];
+  if (!service || !settings) return [];
 
-  const { data: rules, error: rulesErr } = await supabase
-    .from("availability_rules")
-    .select("weekday, start_time, end_time, service_type")
-    .eq("active", true)
-    .returns<RawRule[]>();
+  const today = todayWib();
+  const lastBookable = addDays(today, settings.max_advance_days);
+  const from = params.fromDate < today ? today : params.fromDate;
+  let to = params.toDate > lastBookable ? lastBookable : params.toDate;
+  if (to > addDays(from, MAX_RANGE_DAYS)) to = addDays(from, MAX_RANGE_DAYS);
+  if (from > to) return [];
 
-  if (rulesErr || !rules?.length) return [];
+  const appliesTo = (t: ServiceType | null) => t === null || t === service.type;
 
-  const applicableRules = rules.filter(
-    (r) => r.service_type === null || r.service_type === service.type,
-  );
+  const { data: overrides } = await supabase
+    .from("availability_overrides")
+    .select("date, start_time, end_time, service_type")
+    .gte("date", from)
+    .lte("date", to);
 
-  if (!applicableRules.length) return [];
+  const rangeStart = wibStartOfDay(from);
+  const rangeEnd = wibStartOfDay(addDays(to, 1));
+  const { data: busyRows } = await supabase.rpc("get_busy_intervals", {
+    p_from: rangeStart.toISOString(),
+    p_to: rangeEnd.toISOString(),
+  });
+
+  const busy: Busy[] = (busyRows ?? []).map((b) => ({
+    start: new Date(b.start_at).getTime(),
+    end: new Date(b.end_at).getTime(),
+    kind: b.kind,
+    service_type: b.service_type,
+  }));
+
+  const minStart = Date.now() + settings.min_notice_hours * 60 * 60 * 1000;
+  const durationMs = service.duration_minutes * 60 * 1000;
+  const stepMs = (service.duration_minutes + service.buffer_minutes) * 60 * 1000;
 
   const days: DayAvailability[] = [];
-  const minNoticeMs = 60 * 60 * 1000;
-  const now = new Date();
+  for (let date = from; date <= to; date = addDays(date, 1)) {
+    const dayOverrides = (overrides ?? []).filter((o) => o.date === date && appliesTo(o.service_type));
+    const windows: Window[] =
+      dayOverrides.length > 0
+        ? dayOverrides
+        : (rules ?? []).filter((r) => r.weekday === weekdayOf(date) && appliesTo(r.service_type));
 
-  let cursor = params.fromDate;
-  while (cursor <= params.toDate) {
-    const d = new Date(cursor + "T00:00:00Z");
-    const weekday = d.getDay();
+    const slots: AvailableSlot[] = [];
+    for (const w of windows) {
+      const windowEnd = wibTimeToDate(date, w.end_time).getTime();
+      for (let start = wibTimeToDate(date, w.start_time).getTime(); start + durationMs <= windowEnd; start += stepMs) {
+        const end = start + durationMs;
+        const blockEnd = start + stepMs;
+        if (start < minStart) continue;
 
-    const dayRules = applicableRules.filter((r) => r.weekday === weekday);
-    if (dayRules.length === 0) {
-      cursor = addDays(cursor, 1);
-      continue;
+        const conflict = busy.some((b) =>
+          b.kind === "booking"
+            ? start < b.end && blockEnd > b.start
+            : appliesTo(b.service_type) && start < b.end && end > b.start,
+        );
+        if (conflict) continue;
+
+        slots.push({
+          time: wibClockOf(new Date(start)),
+          startAt: new Date(start).toISOString(),
+          endAt: new Date(end).toISOString(),
+        });
+      }
     }
 
-    const dayStart = new Date(d);
-    const dayEnd = new Date(d);
-    dayEnd.setUTCDate(dayEnd.getUTCDate() + 1);
-
-    const { data: busy } = await supabase.rpc("get_busy_intervals", {
-      p_from: dayStart.toISOString(),
-      p_to: dayEnd.toISOString(),
-    });
-
-    const slots = generateDaySlots({
-      date: cursor,
-      rules: dayRules,
-      busy: busy ?? [],
-      durationMinutes: service.duration_minutes,
-      bufferMinutes: service.buffer_minutes,
-      minStart: new Date(now.getTime() + minNoticeMs),
-    });
-
-    days.push({ date: cursor, weekday, slots });
-    cursor = addDays(cursor, 1);
+    slots.sort((a, b) => a.startAt.localeCompare(b.startAt));
+    const unique = slots.filter((s, i) => s.startAt !== slots[i - 1]?.startAt);
+    if (unique.length > 0) days.push({ date, slots: unique });
   }
 
   return days;
-}
-
-function generateDaySlots(params: {
-  date: string;
-  rules: RawRule[];
-  busy: BusyInterval[];
-  durationMinutes: number;
-  bufferMinutes: number;
-  minStart: Date;
-}): AvailableSlot[] {
-  const { date, rules, busy, durationMinutes, bufferMinutes, minStart } = params;
-  const slots: AvailableSlot[] = [];
-  const slotLength = durationMinutes + bufferMinutes;
-
-  for (const rule of rules) {
-    const [sh, sm] = rule.start_time.split(":").map(Number);
-    const [eh, em] = rule.end_time.split(":").map(Number);
-
-    let cursor = wibTimeToDate(date, rule.start_time);
-    const endLimit = wibTimeToDate(date, rule.end_time);
-
-    while (cursor < endLimit) {
-      const slotEnd = new Date(cursor.getTime() + durationMinutes * 60 * 1000);
-      const blockEnd = new Date(cursor.getTime() + slotLength * 60 * 1000);
-
-      if (blockEnd > endLimit) break;
-
-      const overlaps = busy.some((b) => {
-        const bStart = new Date(b.start_at);
-        const bEnd = new Date(b.end_at);
-        return (
-          (b.service_type === null || b.service_type === rule.service_type) &&
-          ((cursor >= bStart && cursor < bEnd) ||
-            (blockEnd > bStart && blockEnd <= bEnd) ||
-            (cursor <= bStart && blockEnd >= bEnd))
-        );
-      });
-
-      if (!overlaps && cursor >= minStart) {
-        const startWib = `${String(sh).padStart(2, "0")}:${String(sm).padStart(2, "0")}`;
-        const endHour = Math.floor(slotEnd.getTime() / (60 * 60 * 1000)) % 24;
-        const endMin = Math.floor(slotEnd.getTime() / (60 * 1000)) % 60;
-        slots.push({
-          start: cursor,
-          end: slotEnd,
-          startWib: `${String(sh).padStart(2, "0")}.${String(sm).padStart(2, "0")}`,
-          endWib: `${String(endHour).padStart(2, "0")}.${String(endMin).padStart(2, "0")}`,
-        });
-      }
-
-      cursor = new Date(cursor.getTime() + slotLength * 60 * 1000);
-    }
-  }
-
-  slots.sort((a, b) => a.start.getTime() - b.start.getTime());
-  return slots;
 }

@@ -1,3 +1,5 @@
+import { siteConfig } from "@/config/site";
+
 export default function SyaratKetentuanPage() {
   return (
     <div className="py-10 md:py-14">
@@ -7,7 +9,7 @@ export default function SyaratKetentuanPage() {
           
           <div className="prose-legal mt-10">
             <p>
-              Dengan menggunakan layanan konseling [Nama Brand], Anda menyetujui syarat dan ketentuan berikut.
+              Dengan menggunakan layanan konseling {siteConfig.psychologistName}, Anda menyetujui syarat dan ketentuan berikut.
             </p>
 
             <h2>1. Layanan</h2>
@@ -19,8 +21,9 @@ export default function SyaratKetentuanPage() {
             <h2>2. Booking dan Pembayaran</h2>
             <ul>
               <li>Booking dilakukan melalui sistem online yang tersedia di website.</li>
-              <li>Pembayaran harus diselesaikan dalam batas waktu yang ditentukan (umumnya 15 menit).</li>
-              <li>Booking yang belum dibayar dalam batas waktu akan dibatalkan secara otomatis.</li>
+              <li>Setelah formulir dikirim, slot ditahan sementara dan informasi pembayaran diberikan melalui WhatsApp.</li>
+              <li>Booking terkonfirmasi setelah pembayaran diverifikasi oleh psikolog.</li>
+              <li>Jika pembayaran belum diterima sampai batas waktu tahan slot, slot dapat dilepas dan dipilih orang lain.</li>
               <li>Harga layanan dapat berubah dan akan diinformasikan melalui website.</li>
             </ul>
 
@@ -34,7 +37,7 @@ export default function SyaratKetentuanPage() {
 
             <h2>4. Perubahan dan Pembatalan</h2>
             <ul>
-              <li>Perubahan jadwal dapat dilakukan paling lambat 24 jam sebelum sesi melalui tautan di email.</li>
+              <li>Perubahan jadwal dapat dilakukan paling lambat 24 jam sebelum sesi melalui WhatsApp dengan menyebutkan nomor booking.</li>
               <li>Pembatalan dengan pemberitahuan lebih dari 24 jam berhak mendapatkan refund penuh.</li>
               <li>Pembatalan kurang dari 24 jam atau ketidakhadiran tanpa pemberitahuan tidak mendapatkan refund.</li>
             </ul>

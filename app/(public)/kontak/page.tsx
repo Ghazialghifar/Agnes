@@ -1,107 +1,94 @@
-import { Mail, Phone, MapPin } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Mail, MapPin, MessageCircle } from "lucide-react";
+
+import { siteConfig, whatsappLink, formatWhatsappDisplay } from "@/config/site";
+import { HELP_WHATSAPP_MESSAGE } from "@/lib/booking/whatsapp";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { InstagramIcon } from "@/components/icons/instagram";
 
-// Custom Instagram icon (brand icons removed from lucide-react)
-function Instagram({ className }: { className?: string }) {
+export const metadata: Metadata = {
+  title: "Kontak",
+  description: `Hubungi ${siteConfig.psychologistName} untuk pertanyaan seputar layanan konseling.`,
+  alternates: { canonical: "/kontak" },
+};
+
+function ContactCard({
+  icon,
+  tone,
+  label,
+  children,
+}: {
+  icon: React.ReactNode;
+  tone: string;
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-    </svg>
+    <Card>
+      <CardContent className="flex items-center gap-3 p-5">
+        <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${tone}`}>{icon}</span>
+        <div className="min-w-0">
+          <p className="text-sm text-muted-foreground">{label}</p>
+          <div className="font-medium break-words">{children}</div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
 export default function KontakPage() {
+  const wa = whatsappLink(HELP_WHATSAPP_MESSAGE);
+  const s = siteConfig;
+
   return (
     <div className="py-10 md:py-14">
       <div className="container-page">
         <div className="mx-auto max-w-2xl">
           <h1 className="text-center font-serif text-3xl md:text-4xl">Kontak</h1>
-          <p className="mt-4 text-center text-muted-foreground">
-            Ada pertanyaan atau memerlukan bantuan? Jangan ragu untuk menghubungi.
-          </p>
+          <p className="mt-4 text-center text-muted-foreground">Ada pertanyaan atau kendala? Jangan ragu untuk menghubungi.</p>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            <Card>
-              <CardContent className="p-5">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-sage-100">
-                    <Mail className="size-5 text-sage-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Email</p>
-                    <a href="mailto:[email@contoh.com]" className="font-medium hover:underline">
-                      [email@contoh.com]
-                    </a>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-5">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-dusty-100">
-                    <Phone className="size-5 text-dusty-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">WhatsApp</p>
-                    <a href="https://wa.me/62xxxxxxxxxx" className="font-medium hover:underline">
-                      [Nomor WhatsApp]
-                    </a>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-5">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-earth-100">
-                    <Instagram className="size-5 text-earth-500" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Instagram</p>
-                    <a href="https://instagram.com/agnira_" className="font-medium hover:underline">
-                      @agnira_
-                    </a>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-5">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-sage-100">
-                    <MapPin className="size-5 text-sage-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Lokasi Praktik</p>
-                    <p className="font-medium">[Alamat Praktik]</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            {wa && (
+              <ContactCard icon={<MessageCircle className="size-5" />} tone="bg-sage-100 text-sage-600" label="WhatsApp bantuan">
+                <a href={wa} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                  {formatWhatsappDisplay()}
+                </a>
+              </ContactCard>
+            )}
+            <ContactCard icon={<InstagramIcon className="size-5" />} tone="bg-earth-100 text-earth-500" label="Instagram">
+              <a href={s.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                @{s.instagramHandle}
+              </a>
+            </ContactCard>
+            {s.email && (
+              <ContactCard icon={<Mail className="size-5" />} tone="bg-dusty-100 text-dusty-600" label="Email">
+                <a href={`mailto:${s.email}`} className="hover:underline">
+                  {s.email}
+                </a>
+              </ContactCard>
+            )}
+            {s.practiceAddress && (
+              <ContactCard icon={<MapPin className="size-5" />} tone="bg-sage-100 text-sage-600" label="Lokasi praktik">
+                {s.practiceAddress}
+                {s.mapsUrl && (
+                  <a href={s.mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block text-sm text-primary underline">
+                    Buka di Google Maps
+                  </a>
+                )}
+              </ContactCard>
+            )}
           </div>
 
-          <div className="mt-8 rounded-lg bg-muted p-6 text-center">
+          <div className="mt-8 rounded-2xl bg-muted p-6 text-center">
             <p className="text-sm text-muted-foreground">
-              Untuk booking konsultasi, silakan gunakan sistem booking online agar jadwal dapat terkonfirmasi secara otomatis.
+              Untuk booking, pilih jadwal melalui website agar slot langsung tercatat dan tidak bentrok. Mohon tidak mengirim
+              cerita permasalahan secara detail lewat WhatsApp; ceritamu bisa diisi di formulir screening yang hanya dibaca
+              psikolog.
             </p>
             <Button asChild className="mt-4">
-              <a href="/booking">Booking Konsultasi</a>
+              <Link href="/booking">Booking Konsultasi</Link>
             </Button>
           </div>
         </div>
