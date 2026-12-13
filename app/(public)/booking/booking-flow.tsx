@@ -336,7 +336,7 @@ function ServiceStep({
               <Link
                 key={s.id}
                 href="/seminar"
-                className="group flex flex-col justify-between rounded-3xl border border-dashed bg-card p-5 transition-colors hover:border-foreground/40"
+                className="group flex flex-col justify-between rounded-3xl border border-dashed bg-card p-5 transition-colors hover:border-primary/40"
               >
                 <span>
                   <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", DELIVERY_TONE[s.delivery])}>
@@ -357,8 +357,8 @@ function ServiceStep({
                 aria-checked={selected?.id === s.id}
                 onClick={() => onSelect(s)}
                 className={cn(
-                  "relative rounded-3xl border bg-card p-5 text-left transition-all outline-none hover:-translate-y-0.5 hover:border-foreground/40 focus-visible:ring-[3px] focus-visible:ring-ring/40",
-                  selected?.id === s.id && "border-foreground bg-mint-50 shadow-[var(--shadow-pop)]",
+                  "relative rounded-3xl border bg-card p-5 text-left transition-all outline-none hover:-translate-y-0.5 hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  selected?.id === s.id && "border-primary bg-peach-50 shadow-pop",
                 )}
               >
                 {selected?.id === s.id && (
@@ -450,8 +450,8 @@ function ServiceStep({
                       htmlFor={id}
                       className={cn(
                         "flex items-start gap-3 rounded-2xl border bg-card p-4",
-                        eligible ? "cursor-pointer hover:border-foreground/40" : "opacity-60",
-                        checked && "border-foreground bg-lilac-50",
+                        eligible ? "cursor-pointer hover:border-primary/40" : "opacity-60",
+                        checked && "border-lilac-400 bg-lilac-50",
                       )}
                     >
                       <Checkbox
@@ -521,7 +521,7 @@ function ServiceStep({
                         }}
                         className={cn(
                           "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
-                          on ? "border-foreground bg-butter-100 text-butter-800" : "bg-card hover:border-foreground/40",
+                          on ? "border-butter-400 bg-butter-100 text-butter-800" : "bg-card hover:border-primary/40",
                         )}
                       >
                         {t}
@@ -546,7 +546,7 @@ function ServiceStep({
               </FormItem>
             )}
           />
-          <div className="flex items-center justify-between rounded-2xl bg-mint-50 px-5 py-4">
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-peach-50 px-4 py-4 sm:px-5">
             <span className="text-sm text-muted-foreground">Estimasi biaya</span>
             <span className="text-lg font-bold">{formatRupiah(total)}</span>
           </div>
@@ -709,7 +709,7 @@ function StoryStep({ form }: { form: FormApi }) {
                     }}
                     className={cn(
                       "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
-                      on ? "border-foreground bg-lilac-100 text-lilac-800" : "bg-card hover:border-foreground/40",
+                      on ? "border-lilac-400 bg-lilac-100 text-lilac-800" : "bg-card hover:border-primary/40",
                     )}
                   >
                     {on ? "✓ " : ""}

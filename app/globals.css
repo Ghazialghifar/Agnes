@@ -4,74 +4,79 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens — "adem, ceria, tetap serius".
- * Pastel surfaces (mint, lilac, peach, butter) with a deep teal for text/actions.
- * Contrast checks (WCAG AA, normal text ≥ 4.5:1):
- *   foreground #1F2A2E on background #FFFCF7  ≈ 14.6:1
- *   muted-fg   #556064 on background #FFFCF7  ≈ 6.3:1
- *   white on primary #2E6B5E                  ≈ 6.2:1
- *   mint-800 #1D4A40 on mint-100 #DDF3EA      ≈ 9.0:1
- *   lilac-800 #3F2F86 on lilac-100 #ECE6FF    ≈ 9.4:1
- *   peach-800 #7A3518 on peach-100 #FFE6D9    ≈ 7.9:1
- *   butter-800 #5C4600 on butter-100 #FFF2C2  ≈ 8.0:1
+ * Design tokens: "lembut, hangat, tenang".
+ * Pastel palette picked to match Bu Agnes' portrait: blush rose, champagne,
+ * lavender and soft sage on a pearl background. Deep rose-mauve for actions.
+ * Contrast checks (WCAG AA, normal text >= 4.5:1):
+ *   foreground #3B2F35 on background #FFFAF7  ~ 12.9:1
+ *   muted-fg   #6E5F66 on background #FFFAF7  ~ 5.9:1
+ *   white on primary #9A5B70                  ~ 5.1:1
+ *   primary #9A5B70 on background #FFFAF7     ~ 4.9:1
+ *   rose-800 #73344A on rose-100 #FCE6EA      ~ 7.7:1   (token name: peach)
+ *   lilac-800 #4A3873 on lilac-100 #EEE7F8    ~ 8.3:1
+ *   butter-800 #5E4720 on butter-100 #FBF0DA  ~ 7.7:1   (champagne)
+ *   mint-800 #2F5039 on mint-100 #E3EFE6      ~ 7.9:1   (sage)
  */
 :root {
   --radius: 1.125rem;
 
-  --background: #fffcf7;
-  --foreground: #1f2a2e;
+  --background: #fffaf7;
+  --foreground: #3b2f35;
 
   --card: #ffffff;
-  --card-foreground: #1f2a2e;
+  --card-foreground: #3b2f35;
   --popover: #ffffff;
-  --popover-foreground: #1f2a2e;
+  --popover-foreground: #3b2f35;
 
-  --primary: #2e6b5e;
+  --primary: #9a5b70;
+  --primary-hover: #82475b;
   --primary-foreground: #ffffff;
-  --secondary: #ece6ff;
-  --secondary-foreground: #3f2f86;
-  --muted: #f4efe7;
-  --muted-foreground: #556064;
-  --accent: #ddf3ea;
-  --accent-foreground: #1d4a40;
+  --secondary: #eee7f8;
+  --secondary-foreground: #4a3873;
+  --muted: #f8efec;
+  --muted-foreground: #6e5f66;
+  --accent: #fce6ea;
+  --accent-foreground: #73344a;
   --destructive: #a63d32;
   --destructive-foreground: #ffffff;
 
-  --border: #ebe4d9;
-  --input: #ddd5c8;
-  --ring: #2e6b5e;
+  --border: #f0e2df;
+  --input: #e6d4d2;
+  --ring: #9a5b70;
 
-  /* Pastel palette */
-  --mint-50: #effaf5;
-  --mint-100: #ddf3ea;
-  --mint-200: #bfe7d6;
-  --mint-400: #7cc7a8;
-  --mint-600: #2e6b5e;
-  --mint-800: #1d4a40;
-  --lilac-50: #f6f3ff;
-  --lilac-100: #ece6ff;
-  --lilac-200: #d9ceff;
-  --lilac-400: #a894f0;
-  --lilac-600: #6a55c2;
-  --lilac-800: #3f2f86;
-  --peach-50: #fff5ef;
-  --peach-100: #ffe6d9;
-  --peach-200: #ffcdb5;
-  --peach-400: #f59e78;
-  --peach-600: #b4552c;
-  --peach-800: #7a3518;
-  --butter-50: #fffbea;
-  --butter-100: #fff2c2;
-  --butter-200: #ffe48a;
-  --butter-400: #f2c744;
-  --butter-600: #8a6a00;
-  --butter-800: #5c4600;
-  --cream: #fff6ea;
+  /* Pastel palette. Token names are kept from the previous theme so every
+     component picks up the new colours: mint = sage, lilac = lavender,
+     peach = blush rose, butter = champagne. */
+  --mint-50: #f3f8f4;
+  --mint-100: #e3efe6;
+  --mint-200: #c9e0cf;
+  --mint-400: #93bfa0;
+  --mint-600: #4e7a5e;
+  --mint-800: #2f5039;
+  --lilac-50: #f8f5fc;
+  --lilac-100: #eee7f8;
+  --lilac-200: #dccff0;
+  --lilac-400: #b39ddb;
+  --lilac-600: #7a62a8;
+  --lilac-800: #4a3873;
+  --peach-50: #fff5f6;
+  --peach-100: #fce6ea;
+  --peach-200: #f7ccd5;
+  --peach-400: #e79aab;
+  --peach-600: #a8566b;
+  --peach-800: #73344a;
+  --butter-50: #fffbf2;
+  --butter-100: #fbf0da;
+  --butter-200: #f3dfb5;
+  --butter-400: #e2bf7e;
+  --butter-600: #8a6a2f;
+  --butter-800: #5e4720;
+  --cream: #fff4ef;
 
-  --sidebar: #fbf7f0;
-  --sidebar-foreground: #1f2a2e;
-  --sidebar-border: #ebe4d9;
-  --sidebar-accent: #ddf3ea;
+  --sidebar: #fdf6f4;
+  --sidebar-foreground: #3b2f35;
+  --sidebar-border: #f0e2df;
+  --sidebar-accent: #fce6ea;
 }
 
 @theme inline {
@@ -82,6 +87,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -122,12 +128,12 @@
   --color-butter-800: var(--butter-800);
 
   /* Legacy names used by existing components, mapped onto the new palette. */
-  --color-sage-50: var(--mint-50);
-  --color-sage-100: var(--mint-100);
-  --color-sage-200: var(--mint-200);
-  --color-sage-400: var(--mint-400);
-  --color-sage-600: var(--mint-600);
-  --color-sage-800: var(--mint-800);
+  --color-sage-50: var(--peach-50);
+  --color-sage-100: var(--peach-100);
+  --color-sage-200: var(--peach-200);
+  --color-sage-400: var(--peach-400);
+  --color-sage-600: var(--peach-600);
+  --color-sage-800: var(--peach-800);
   --color-dusty-50: var(--lilac-50);
   --color-dusty-100: var(--lilac-100);
   --color-dusty-400: var(--lilac-400);
@@ -137,7 +143,7 @@
   --color-earth-500: var(--peach-600);
   --color-earth-700: var(--peach-800);
   --color-online: var(--lilac-600);
-  --color-offline: var(--mint-600);
+  --color-offline: var(--peach-600);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -145,9 +151,9 @@
   --color-sidebar-accent: var(--sidebar-accent);
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  /* "serif" kept as the utility name used across pages; it is now the display font. */
-  --font-serif: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* "serif" is the display font for headings (Playfair Display). */
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
 
   --radius-sm: calc(var(--radius) - 8px);
   --radius-md: calc(var(--radius) - 4px);
@@ -156,8 +162,8 @@
   --radius-2xl: calc(var(--radius) + 10px);
   --radius-3xl: calc(var(--radius) + 18px);
 
-  --shadow-soft: 0 1px 2px rgb(31 42 46 / 0.04), 0 10px 30px -14px rgb(31 42 46 / 0.18);
-  --shadow-pop: 0 2px 0 0 rgb(31 42 46 / 0.9);
+  --shadow-soft: 0 1px 2px rgb(59 47 53 / 0.04), 0 12px 32px -16px rgb(154 91 112 / 0.28);
+  --shadow-pop: 0 8px 22px -10px rgb(154 91 112 / 0.45);
 
   --animate-float: float 9s ease-in-out infinite;
   --animate-float-slow: float 14s ease-in-out infinite;
@@ -218,8 +224,13 @@
     @apply text-pretty;
   }
   ::selection {
-    background: var(--lilac-200);
-    color: var(--lilac-800);
+    background: var(--peach-200);
+    color: var(--peach-800);
+  }
+  html,
+  body {
+    /* Guard against any single wide element creating sideways scroll on phones. */
+    overflow-x: clip;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
@@ -240,13 +251,13 @@
 }
 
 @utility container-page {
-  @apply mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8;
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
 }
 
-/* Small rotated label, used sparingly for a playful accent. */
+/* Small soft label used above headings and on photos. */
 @utility sticker {
-  @apply inline-flex items-center gap-1.5 rounded-full border border-foreground/80 px-3 py-1 text-xs font-semibold;
-  box-shadow: var(--shadow-pop);
+  @apply inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/80 px-3 py-1 text-xs font-semibold;
+  box-shadow: var(--shadow-soft);
 }
 
 @utility prose-legal {

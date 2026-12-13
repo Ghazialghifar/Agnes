@@ -1,7 +1,7 @@
 import "@/app/globals.css";
 
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Bricolage_Grotesque } from "next/font/google";
+import { Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/config/site";
 
@@ -11,9 +11,11 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+// Elegant serif for headings; italic is used for soft accents in titles.
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -44,14 +46,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fffcf7",
+  themeColor: "#fffaf7",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${jakarta.variable} ${bricolage.variable}`}>
+    <html lang="id" className={`${jakarta.variable} ${playfair.variable}`}>
       <body className="min-h-screen bg-background font-sans antialiased">
         {children}
         <Toaster />

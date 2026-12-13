@@ -89,7 +89,7 @@ export function SeminarForm() {
                 onClick={() => setV((s) => ({ ...s, topics: on ? s.topics.filter((x) => x !== t) : [...s.topics, t] }))}
                 className={cn(
                   "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
-                  on ? "border-foreground bg-peach-100 text-peach-800" : "bg-card hover:border-foreground/40",
+                  on ? "border-peach-400 bg-peach-100 text-peach-800" : "bg-card hover:border-primary/40",
                 )}
               >
                 {t}
@@ -101,7 +101,7 @@ export function SeminarForm() {
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Format</legend>
-        <RadioGroup value={v.format} onValueChange={(x) => setV((s) => ({ ...s, format: x }))} className="grid grid-cols-3 gap-2">
+        <RadioGroup value={v.format} onValueChange={(x) => setV((s) => ({ ...s, format: x }))} className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-3">
           {FORMATS.map((t) => (
             <RadioCard key={t.value} value={t.value} id={`format-${t.value}`} label={t.label} className="p-3" />
           ))}

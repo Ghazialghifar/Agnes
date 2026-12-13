@@ -34,15 +34,15 @@ export function RuangJeda() {
 
   return (
     <div className="space-y-6">
-      <p className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Lock className="size-3.5" aria-hidden />
-        Tidak ada yang disimpan atau dikirim. Ini cuma antara kamu dan layar ini.
+      <p className="flex items-start gap-2 text-xs text-muted-foreground">
+        <Lock className="mt-px size-3.5 shrink-0" aria-hidden />
+        Tidak ada yang disimpan atau dikirim. Ini hanya antara kamu dan dirimu sendiri.
       </p>
 
       {!feeling && (
         <section aria-labelledby="q-feeling" className="animate-pop-in">
           <h2 id="q-feeling" className="font-serif text-2xl font-bold">
-            Hari ini, rasanya lebih dekat ke…
+            Hari ini, hatimu terasa lebih dekat dengan…
           </h2>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {FEELINGS.map((f) => (
@@ -51,7 +51,7 @@ export function RuangJeda() {
                 type="button"
                 onClick={() => setFeeling(f)}
                 className={cn(
-                  "flex flex-col items-center gap-2 rounded-3xl border border-transparent p-4 text-sm font-semibold transition-transform hover:-translate-y-1 hover:border-foreground/40 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
+                  "flex flex-col items-center gap-2 rounded-3xl border border-transparent p-4 text-sm font-semibold transition-transform hover:-translate-y-1 hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
                   f.tone,
                 )}
               >
@@ -71,13 +71,13 @@ export function RuangJeda() {
           <h2 id="q-intensity" className="font-serif text-2xl font-bold">
             Seberapa kuat rasa {feeling.label.toLowerCase()} itu sekarang?
           </h2>
-          <div role="group" aria-label="Intensitas" className="grid grid-cols-5 gap-2">
+          <div role="group" aria-label="Intensitas" className="grid grid-cols-5 gap-1.5 sm:gap-2">
             {INTENSITY_LABELS.map((label, i) => (
               <button
                 key={label}
                 type="button"
                 onClick={() => setIntensity(i + 1)}
-                className="flex flex-col items-center gap-2 rounded-2xl border bg-card p-3 text-xs font-medium transition-colors hover:border-foreground/50"
+                className="flex flex-col items-center gap-2 rounded-2xl border bg-card px-1 py-3 text-center text-[11px] leading-tight font-medium transition-colors hover:border-primary/50 sm:p-3 sm:text-xs"
               >
                 <span
                   aria-hidden
@@ -127,8 +127,7 @@ function Result({ feeling, intensity, onRestart }: { feeling: Feeling; intensity
           <HeartHandshake aria-hidden />
           <AlertTitle>Terima kasih sudah jujur sama dirimu sendiri</AlertTitle>
           <AlertDescription>
-            Kalau perasaan ini terasa berat banget, kamu layak mendapat dukungan dari orang lain, nggak harus ditanggung
-            sendiri. Ngobrol dengan orang yang kamu percaya atau dengan psikolog bisa membantu. Kalau kamu merasa tidak aman
+            Kalau perasaan ini terasa begitu berat, kamu layak mendapat dukungan, tidak harus menanggungnya sendirian. Ngobrol dengan orang yang kamu percaya atau dengan psikolog bisa membantu. Kalau kamu merasa tidak aman
             atau punya pikiran menyakiti diri, segera hubungi <strong>112</strong> atau datang ke IGD terdekat.
           </AlertDescription>
         </Alert>
@@ -147,14 +146,14 @@ function Result({ feeling, intensity, onRestart }: { feeling: Feeling; intensity
         </CardContent>
       </Card>
 
-      <Card className="rounded-3xl bg-mint-50">
+      <Card className="rounded-3xl bg-peach-50">
         <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-serif text-lg font-bold">Mau cerita lebih jauh?</p>
-            <p className="text-sm text-muted-foreground">Ruang Jeda cuma jeda sebentar. Untuk didengar lebih dalam, kamu bisa konsultasi.</p>
+            <p className="font-serif text-lg font-semibold">Ingin bercerita lebih jauh?</p>
+            <p className="text-sm text-muted-foreground">Ruang Jeda hanyalah tempat singgah sejenak. Untuk didengar lebih dalam, kamu bisa berkonsultasi.</p>
           </div>
-          <div className="flex gap-2">
-            <Button asChild>
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+            <Button asChild className="flex-1 sm:flex-none">
               <Link href="/booking">Mulai Konsultasi</Link>
             </Button>
             <Button type="button" variant="outline" onClick={onRestart}>
@@ -220,11 +219,11 @@ function Breathing() {
     <Card className="rounded-3xl">
       <CardContent className="flex flex-col items-center gap-5 p-6 text-center">
         <p className="text-sm font-semibold">🌬️ Napas 4-2-6 · {TOTAL_ROUNDS} putaran (±1 menit)</p>
-        <div className="relative flex size-56 items-center justify-center">
-          <div className="absolute inset-0 rounded-full bg-mint-100" aria-hidden />
+        <div className="relative flex size-52 items-center justify-center sm:size-56">
+          <div className="absolute inset-0 rounded-full bg-peach-50" aria-hidden />
           <div
             aria-hidden
-            className="absolute inset-4 rounded-full bg-gradient-to-br from-mint-200 to-lilac-200 ease-in-out"
+            className="absolute inset-4 rounded-full bg-gradient-to-br from-peach-200 to-lilac-200 ease-in-out"
             style={{ transform: `scale(${scale})`, transitionProperty: "transform", transitionDuration: `${running ? p.seconds : 0.4}s` }}
           />
           <p className="relative font-serif text-xl font-bold" aria-live="polite">
@@ -347,7 +346,7 @@ function Naming() {
                 onClick={() => setPicked((p) => (on ? p.filter((x) => x !== w) : [...p, w]))}
                 className={cn(
                   "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
-                  on ? "border-foreground bg-peach-100 text-peach-800" : "bg-card hover:border-foreground/40",
+                  on ? "border-peach-400 bg-peach-100 text-peach-800" : "bg-card hover:border-primary/40",
                 )}
               >
                 {w}

@@ -33,13 +33,13 @@ export function MobileNav() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium"
+                className="flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-[10.5px] leading-tight font-medium"
               >
                 <span
                   className={cn(
                     "flex items-center justify-center rounded-full transition-colors",
-                    item.primary ? "size-11 -mt-5 bg-primary text-primary-foreground shadow-soft" : "size-8",
-                    !item.primary && active && "bg-mint-100 text-mint-800",
+                    item.primary ? "size-11 -mt-5 bg-primary text-primary-foreground shadow-pop ring-4 ring-background" : "size-8",
+                    !item.primary && active && "bg-peach-100 text-peach-800",
                     !item.primary && !active && "text-muted-foreground",
                   )}
                 >

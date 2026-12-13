@@ -27,11 +27,11 @@ function ContactCard({
 }) {
   return (
     <Card>
-      <CardContent className="flex items-center gap-3 p-5">
+      <CardContent className="flex items-center gap-3 p-4 sm:p-5">
         <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${tone}`}>{icon}</span>
         <div className="min-w-0">
           <p className="text-sm text-muted-foreground">{label}</p>
-          <div className="font-medium break-words">{children}</div>
+          <div className="font-medium break-words [overflow-wrap:anywhere]">{children}</div>
         </div>
       </CardContent>
     </Card>
@@ -46,31 +46,31 @@ export default function KontakPage() {
     <div className="py-10 md:py-14">
       <div className="container-page">
         <div className="mx-auto max-w-2xl">
-          <h1 className="text-center font-serif text-4xl font-bold md:text-5xl">Hubungi kami</h1>
-          <p className="mt-4 text-center text-muted-foreground">Ada pertanyaan atau kendala? Jangan ragu untuk menghubungi.</p>
+          <h1 className="text-center font-serif text-[2rem] font-semibold sm:text-4xl md:text-5xl">Hubungi kami</h1>
+          <p className="mt-4 text-center text-muted-foreground">Ada yang ingin ditanyakan? Sapa kami kapan saja, kami senang mendengarnya.</p>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {wa && (
-              <ContactCard icon={<MessageCircle className="size-5" />} tone="bg-sage-100 text-sage-600" label="WhatsApp bantuan">
+              <ContactCard icon={<MessageCircle className="size-5" />} tone="bg-mint-100 text-mint-800" label="WhatsApp bantuan">
                 <a href={wa} target="_blank" rel="noopener noreferrer" className="hover:underline">
                   {formatWhatsappDisplay()}
                 </a>
               </ContactCard>
             )}
-            <ContactCard icon={<InstagramIcon className="size-5" />} tone="bg-earth-100 text-earth-500" label="Instagram">
+            <ContactCard icon={<InstagramIcon className="size-5" />} tone="bg-peach-100 text-peach-800" label="Instagram">
               <a href={s.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
                 @{s.instagramHandle}
               </a>
             </ContactCard>
             {s.email && (
-              <ContactCard icon={<Mail className="size-5" />} tone="bg-dusty-100 text-dusty-600" label="Email">
+              <ContactCard icon={<Mail className="size-5" />} tone="bg-lilac-100 text-lilac-800" label="Email">
                 <a href={`mailto:${s.email}`} className="hover:underline">
                   {s.email}
                 </a>
               </ContactCard>
             )}
             {s.practiceAddress && (
-              <ContactCard icon={<MapPin className="size-5" />} tone="bg-sage-100 text-sage-600" label="Lokasi praktik">
+              <ContactCard icon={<MapPin className="size-5" />} tone="bg-butter-100 text-butter-800" label="Lokasi praktik">
                 {s.practiceAddress}
                 {s.mapsUrl && (
                   <a href={s.mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block text-sm text-primary underline">
@@ -81,12 +81,13 @@ export default function KontakPage() {
             )}
           </div>
 
-          <div className="mt-8 rounded-3xl bg-butter-50 p-6 text-center">
+          <div className="mt-8 rounded-3xl bg-gradient-to-br from-peach-50 to-lilac-50 p-5 text-center sm:p-6">
             <p className="text-sm text-muted-foreground">
-              Untuk konsultasi, isi formulir di website dulu ya, supaya data dan ceritamu tersimpan aman. Mohon tidak mengirim
-              cerita permasalahan secara detail lewat WhatsApp; ceritamu cukup diisi di formulir yang hanya dibaca psikolog.
+              Untuk konsultasi, silakan isi formulir di website terlebih dahulu agar data dan ceritamu tersimpan dengan aman.
+              Ceritamu cukup dituliskan di formulir yang hanya dibaca psikolog, tidak perlu dikirim secara detail lewat
+              WhatsApp.
             </p>
-            <Button asChild className="mt-4">
+            <Button asChild className="mt-4 w-full sm:w-auto">
               <Link href="/booking">Mulai Konsultasi</Link>
             </Button>
           </div>

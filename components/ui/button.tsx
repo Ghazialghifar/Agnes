@@ -9,10 +9,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm hover:bg-sage-800",
+        default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover",
         secondary: "bg-dusty-600 text-white shadow-sm hover:bg-dusty-800",
         outline:
-          "border border-input bg-card text-foreground hover:border-sage-400 hover:bg-sage-50",
+          "border border-input bg-card text-foreground hover:border-peach-200 hover:bg-peach-50",
         soft: "bg-sage-100 text-sage-800 hover:bg-sage-200",
         ghost: "text-foreground hover:bg-muted",
         link: "rounded-none px-0 text-primary underline-offset-4 hover:underline",

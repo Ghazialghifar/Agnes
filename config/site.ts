@@ -15,7 +15,9 @@ export const siteConfig = {
   callName: "Bu Agnes",
   psychologistTitle: "M.Psi., Psikolog",
   tagline: "Ruang Aman untuk Memahami Diri dan Bertumbuh",
-  philosophy: "Healing isn't becoming someone new, it's coming home to yourself.",
+  philosophy: "Pulih bukan berarti menjadi orang lain, melainkan kembali pulang pada dirimu sendiri.",
+  /** Original wording of the philosophy, shown as a small line under the Indonesian version. */
+  philosophyOriginal: "Healing isn't becoming someone new, it's coming home to yourself.",
   /** About page. Leave empty until the psychologist provides the text; empty sections are hidden. */
   intro: "",
   education: [] as string[],
@@ -29,9 +31,10 @@ export const siteConfig = {
     "Konflik pasangan",
     "Gangguan emosional",
   ],
-  // Original file is HEIC, which browsers cannot display. `tr=f-jpg` asks
-  // ImageKit to deliver it as JPEG.
-  photoUrl: "https://ik.imagekit.io/bvy564cc0/Agnes.HEIC?tr=f-jpg,w-900",
+  /** Portrait served from /public. Replace the file to change the photo. */
+  photoUrl: "/images/bu-agnes.jpg",
+  /** CSS object-position that keeps Bu Agnes in frame when the photo is cropped. */
+  photoPosition: "47% 62%",
   instagramHandle: "agnira_",
   instagramUrl: "https://instagram.com/agnira_",
   /**

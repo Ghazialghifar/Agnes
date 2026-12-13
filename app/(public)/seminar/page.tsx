@@ -20,8 +20,8 @@ export default async function SeminarPage() {
     <div className="py-10 md:py-14">
       <div className="container-page">
         <div className="mx-auto max-w-3xl">
-          <span className="sticker rotate-1 bg-peach-100 text-peach-800">Sekolah & komunitas</span>
-          <h1 className="mt-3 font-serif text-3xl font-bold md:text-4xl">Undang seminar</h1>
+          <span className="sticker bg-peach-100 text-peach-800">Sekolah & komunitas</span>
+          <h1 className="mt-3 font-serif text-[2rem] font-semibold sm:text-4xl">Undang seminar</h1>
           <p className="mt-3 text-muted-foreground">
             {seminar?.description ??
               "Seminar edukasi seputar kesehatan mental, parenting, pendidikan, dan pengembangan diri untuk sekolah dan komunitas."}
@@ -43,8 +43,8 @@ export default async function SeminarPage() {
           )}
 
           <Card className="mt-8 rounded-3xl">
-            <CardContent className="p-6">
-              <h2 className="mb-5 font-serif text-xl font-bold">Ceritakan acaramu</h2>
+            <CardContent className="p-4 sm:p-6">
+              <h2 className="mb-5 font-serif text-xl font-semibold">Ceritakan tentang acaramu</h2>
               <SeminarForm />
             </CardContent>
           </Card>

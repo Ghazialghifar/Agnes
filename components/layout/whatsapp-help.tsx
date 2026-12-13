@@ -14,7 +14,7 @@ export function WhatsappHelp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Butuh bantuan? Chat WhatsApp"
-      className="fixed right-4 bottom-24 z-40 inline-flex items-center gap-2 rounded-full border border-foreground/80 bg-butter-100 p-3 text-sm font-semibold text-butter-800 shadow-[var(--shadow-pop)] transition-transform hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none md:right-6 md:bottom-6 md:px-4"
+      className="fixed right-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 inline-flex items-center gap-2 rounded-full border border-white bg-mint-100 p-3 text-sm font-semibold text-mint-800 shadow-pop transition-transform hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none md:right-6 md:bottom-6 md:px-4"
     >
       <MessageCircle className="size-5" aria-hidden />
       <span className="hidden md:inline">Butuh Bantuan?</span>

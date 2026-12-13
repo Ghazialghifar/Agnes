@@ -26,16 +26,16 @@ export function PublicFooter() {
   const wa = whatsappLink(HELP_WHATSAPP_MESSAGE);
 
   return (
-    <footer className="border-t border-border/50 bg-mint-50">
+    <footer className="border-t border-border/50 bg-gradient-to-b from-peach-50 to-lilac-50">
       <div className="container-page py-12">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-          <div>
-            <Link href="/" className="font-serif text-xl font-bold">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+          <div className="col-span-2 lg:col-span-1">
+            <Link href="/" className="font-serif text-xl font-semibold">
               {siteConfig.brandName}
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              {siteConfig.psychologistName}, {siteConfig.psychologistTitle}. Konseling individual secara online dan
-              offline dalam ruang yang aman, hangat, dan tanpa penghakiman.
+              {siteConfig.psychologistName}, {siteConfig.psychologistTitle}. Ruang yang hangat dan aman untuk bercerita,
+              secara online maupun tatap muka, tanpa penghakiman.
             </p>
           </div>
 
@@ -65,7 +65,7 @@ export function PublicFooter() {
             </ul>
           </nav>
 
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <h3 className="text-sm font-semibold">Kontak</h3>
             <ul className="mt-3 space-y-3">
               <li>
@@ -95,7 +95,7 @@ export function PublicFooter() {
                 <li>
                   <a
                     href={`mailto:${siteConfig.email}`}
-                    className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+                    className="flex min-w-0 items-center gap-2 text-sm break-all text-muted-foreground hover:text-foreground"
                   >
                     <Mail className="size-4" aria-hidden />
                     {siteConfig.email}

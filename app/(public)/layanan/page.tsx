@@ -21,10 +21,11 @@ export default async function LayananPage() {
     <div className="py-10 md:py-14">
       <div className="container-page">
         <div className="max-w-2xl">
-          <span className="sticker -rotate-1 bg-lilac-100 text-lilac-800">Harga transparan</span>
-          <h1 className="mt-3 font-serif text-4xl font-bold md:text-5xl">Layanan & harga</h1>
+          <span className="sticker bg-lilac-100 text-lilac-800">Harga transparan</span>
+          <h1 className="mt-3 font-serif text-[2rem] font-semibold sm:text-4xl md:text-5xl">Layanan & harga</h1>
           <p className="mt-3 text-muted-foreground">
-            Semua sesi bersifat rahasia. Jadwal diatur bersama lewat WhatsApp setelah kamu mengisi formulir.
+            Pilih cara bercerita yang paling nyaman untukmu. Setiap sesi dijaga kerahasiaannya, dan jadwal kita atur bersama
+            lewat WhatsApp setelah kamu mengisi formulir.
           </p>
         </div>
 
@@ -41,16 +42,16 @@ export default async function LayananPage() {
         )}
 
         <div className="mt-10 grid gap-4 md:grid-cols-2">
-          <div className="rounded-3xl bg-mint-50 p-6">
-            <h2 className="font-serif text-lg font-bold">📍 Soal lokasi tatap muka</h2>
+          <div className="rounded-3xl bg-peach-50 p-5 sm:p-6">
+            <h2 className="font-serif text-lg font-semibold">📍 Tentang lokasi tatap muka</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {siteConfig.callName} belum punya kantor tetap. Sesi tatap muka dilakukan di area{" "}
-              {siteConfig.practiceAreas.join(" dan ")}, di tempat yang disepakati bersama supaya kamu nyaman dan privasimu
-              terjaga.
+              Saat ini {siteConfig.callName} belum memiliki ruang praktik tetap. Sesi tatap muka dilakukan di area{" "}
+              {siteConfig.practiceAreas.join(" dan ")}, di tempat yang kita sepakati bersama agar kamu merasa nyaman dan
+              privasimu tetap terjaga.
             </p>
           </div>
-          <div className="rounded-3xl bg-butter-50 p-6">
-            <h2 className="font-serif text-lg font-bold">🔁 Ganti jadwal & pembatalan</h2>
+          <div className="rounded-3xl bg-butter-50 p-5 sm:p-6">
+            <h2 className="font-serif text-lg font-semibold">🔁 Ganti jadwal & pembatalan</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Bisa diajukan lewat WhatsApp paling lambat 24 jam sebelum sesi. Detailnya ada di{" "}
               <Link href="/kebijakan-pembatalan" className="text-primary underline underline-offset-2">

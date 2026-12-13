@@ -19,14 +19,14 @@ export function ServiceCard({ service, detailed = false }: { service: CatalogSer
   return (
     <article
       className={cn(
-        "flex h-full flex-col rounded-3xl border border-border/70 p-6 transition-transform hover:-translate-y-1",
+        "flex h-full flex-col rounded-3xl border border-border/70 p-5 shadow-soft transition-transform hover:-translate-y-1 sm:p-6",
         CARD_TONE[service.delivery],
       )}
     >
       <span className={cn("w-fit rounded-full px-3 py-1 text-xs font-semibold", DELIVERY_TONE[service.delivery])}>
         {isSeminar ? "Sekolah & komunitas" : DELIVERY_LABEL[service.delivery]}
       </span>
-      <h3 className="mt-4 font-serif text-xl font-bold">{service.name}</h3>
+      <h3 className="mt-4 font-serif text-xl font-semibold">{service.name}</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {detailed ? service.description : service.shortDescription}
       </p>
@@ -45,7 +45,7 @@ export function ServiceCard({ service, detailed = false }: { service: CatalogSer
       {detailed && service.addons.length > 0 && (
         <div className="mt-4 space-y-2">
           {service.addons.map((a) => (
-            <div key={a.code} className="rounded-2xl border border-dashed border-foreground/30 bg-card/70 p-4 text-sm">
+            <div key={a.code} className="rounded-2xl border border-dashed border-peach-200 bg-card/70 p-4 text-sm">
               <p className="font-semibold">
                 + {a.name}: {formatRupiah(a.price)}
               </p>

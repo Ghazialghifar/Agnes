@@ -13,10 +13,10 @@ export const metadata: Metadata = {
 };
 
 const VALUES = [
-  { title: "Empatik", desc: "Mendengarkan untuk memahami, bukan untuk menilai." },
-  { title: "Tanpa penghakiman", desc: "Apa pun ceritamu, kamu diterima apa adanya." },
-  { title: "Menjaga privasi", desc: "Informasimu diperlakukan dengan hati-hati dan rahasia." },
-  { title: "Berpusat pada kebutuhanmu", desc: "Arah sesi mengikuti tujuan dan ritmemu." },
+  { emoji: "🤍", title: "Mendengar dengan empati", desc: "Mendengarkan untuk memahami, bukan untuk menilai." },
+  { emoji: "🌸", title: "Tanpa penghakiman", desc: "Apa pun ceritamu, kamu diterima sepenuhnya, apa adanya." },
+  { emoji: "🔒", title: "Menjaga kerahasiaan", desc: "Setiap cerita diperlakukan dengan hati-hati dan dijaga kerahasiaannya." },
+  { emoji: "🌿", title: "Mengikuti ritmemu", desc: "Arah sesi mengikuti tujuan dan kesiapanmu, tanpa terburu-buru." },
 ];
 
 export default function TentangPage() {
@@ -26,27 +26,30 @@ export default function TentangPage() {
     <div className="py-10 md:py-14">
       <div className="container-page">
         <div className="mx-auto max-w-4xl">
-          <span className="sticker -rotate-1 bg-peach-100 text-peach-800">Profil psikolog</span>
+          <span className="sticker bg-peach-100 text-peach-800">Profil psikolog</span>
           <h1 className="sr-only">Profil {s.psychologistName}</h1>
 
-          <div className="mt-6 grid items-start gap-10 md:grid-cols-[300px_1fr]">
-            <PsychologistPhoto priority className="rounded-[2rem] border-2 border-foreground/90 shadow-[6px_6px_0_0_var(--foreground)]" />
+          <div className="mt-6 grid items-start gap-8 md:grid-cols-[300px_1fr] md:gap-10">
+            <PsychologistPhoto priority className="mx-auto w-full max-w-[19rem] md:max-w-none" />
 
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-3xl font-bold md:text-4xl">{s.psychologistName}</h2>
+                <h2 className="font-serif text-[1.75rem] font-semibold sm:text-3xl md:text-4xl">{s.psychologistName}</h2>
                 <p className="mt-1 text-muted-foreground">
-                  {s.psychologistTitle} · dipanggil {s.callName}
+                  {s.psychologistTitle} · akrab disapa {s.callName}
                 </p>
                 {s.licenseNumber && <p className="mt-1 text-sm text-muted-foreground">Izin praktik: {s.licenseNumber}</p>}
               </div>
 
-              <blockquote className="rounded-3xl bg-mint-50 p-5 font-serif text-xl leading-snug font-semibold text-mint-800">“{s.philosophy}”</blockquote>
+              <blockquote className="rounded-3xl bg-gradient-to-br from-peach-50 to-lilac-50 p-5">
+                <p className="font-serif text-lg leading-snug text-peach-800 italic sm:text-xl">“{s.philosophy}”</p>
+                <p className="mt-2 text-sm text-muted-foreground italic">{s.philosophyOriginal}</p>
+              </blockquote>
 
               {s.intro && <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{s.intro}</p>}
 
               <div>
-                <h3 className="mb-3 font-semibold">Bidang yang dapat didampingi</h3>
+                <h3 className="mb-3 font-semibold">Hal-hal yang dapat didampingi</h3>
                 <ul className="flex flex-wrap gap-2">
                   {s.focusAreas.map((area) => (
                     <li key={area}>
@@ -75,11 +78,16 @@ export default function TentangPage() {
           )}
 
           <section className="mt-12">
-            <h3 className="mb-4 text-center font-serif text-2xl font-bold">Yang selalu dijaga di setiap sesi</h3>
+            <h3 className="mb-4 text-center font-serif text-2xl font-semibold">Yang selalu dijaga dalam setiap sesi</h3>
             <ul className="grid gap-4 sm:grid-cols-2">
               {VALUES.map((v) => (
-                <li key={v.title} className="rounded-3xl border bg-card p-5">
-                  <p className="font-medium">{v.title}</p>
+                <li key={v.title} className="rounded-3xl border bg-card p-5 shadow-soft">
+                  <p className="font-medium">
+                    <span aria-hidden className="mr-2">
+                      {v.emoji}
+                    </span>
+                    {v.title}
+                  </p>
                   <p className="mt-1 text-sm text-muted-foreground">{v.desc}</p>
                 </li>
               ))}
@@ -87,7 +95,8 @@ export default function TentangPage() {
           </section>
 
           <div className="mt-12 text-center">
-            <Button asChild size="lg">
+            <p className="mb-4 font-serif text-lg text-muted-foreground italic">Saat kamu siap, ruang ini menantimu.</p>
+            <Button asChild size="lg" className="w-full sm:w-auto">
               <Link href="/booking">Mulai Konsultasi</Link>
             </Button>
           </div>

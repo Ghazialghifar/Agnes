@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Sparkles } from "lucide-react";
+import { Flower2, Menu } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS, siteConfig } from "@/config/site";
@@ -21,11 +21,11 @@ export function PublicHeader() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/50 bg-background/85 backdrop-blur-md">
       <nav aria-label="Utama" className="container-page flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-2">
-          <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-mint-100 text-mint-800">
-            <Sparkles className="size-4" />
+        <Link href="/" className="flex min-w-0 items-center gap-2">
+          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-peach-100 text-peach-800">
+            <Flower2 className="size-4" />
           </span>
-          <span className="font-serif text-lg font-bold tracking-tight">{siteConfig.brandName}</span>
+          <span className="truncate font-serif text-lg font-semibold tracking-tight whitespace-nowrap">{siteConfig.brandName}</span>
         </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
@@ -37,7 +37,7 @@ export function PublicHeader() {
                 className={cn(
                   "rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
                   isActive(pathname, item.href)
-                    ? "bg-mint-100 text-mint-800"
+                    ? "bg-peach-100 text-peach-800"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
@@ -47,8 +47,9 @@ export function PublicHeader() {
           ))}
         </ul>
 
-        <div className="flex items-center gap-2">
-          <Button asChild size="sm">
+        <div className="flex shrink-0 items-center gap-2">
+          {/* On phones the bottom bar already has a "Konsultasi" button. */}
+          <Button asChild size="sm" className="hidden sm:inline-flex">
             <Link href="/booking">Mulai Konsultasi</Link>
           </Button>
 
@@ -58,7 +59,7 @@ export function PublicHeader() {
                 <Menu />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px]">
+            <SheetContent side="right" className="w-[85vw] max-w-[320px]">
               <SheetHeader>
                 <SheetTitle className="font-serif text-lg">{siteConfig.brandName}</SheetTitle>
               </SheetHeader>
@@ -72,7 +73,7 @@ export function PublicHeader() {
                       className={cn(
                         "block rounded-2xl px-4 py-3 text-[15px] font-medium transition-colors",
                         isActive(pathname, item.href)
-                          ? "bg-mint-100 text-mint-800"
+                          ? "bg-peach-100 text-peach-800"
                           : "text-foreground/80 hover:bg-muted hover:text-foreground",
                       )}
                     >
@@ -80,7 +81,14 @@ export function PublicHeader() {
                     </Link>
                   </li>
                 ))}
-                <li className="mt-3">
+                <li className="mt-3 px-2">
+                  <Button asChild className="w-full">
+                    <Link href="/booking" onClick={() => setOpen(false)}>
+                      Mulai Konsultasi
+                    </Link>
+                  </Button>
+                </li>
+                <li>
                   <Link
                     href="/seminar"
                     onClick={() => setOpen(false)}
