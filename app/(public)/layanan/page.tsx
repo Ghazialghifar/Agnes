@@ -50,7 +50,7 @@ export default async function LayananPage() {
           <div className="border-t border-peach-200 py-6 md:px-7">
             <h2 className="font-serif text-lg font-semibold">Tentang lokasi tatap muka</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Saat ini {siteConfig.callName} belum memiliki ruang praktik tetap. Sesi tatap muka dilakukan di area{" "}
+              Saat ini belum tersedia ruang praktik tetap. Sesi tatap muka dilakukan di area{" "}
               {siteConfig.practiceAreas.join(" dan ")}, di tempat yang kita sepakati bersama agar kamu merasa nyaman dan
               privasimu tetap terjaga.
             </p>

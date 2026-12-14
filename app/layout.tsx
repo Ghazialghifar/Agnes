@@ -1,7 +1,7 @@
 import "@/app/globals.css";
 
 import type { Metadata, Viewport } from "next";
-import { Great_Vibes, Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
+import { Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { siteConfig } from "@/config/site";
 
@@ -16,14 +16,6 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
   style: ["normal", "italic"],
-  display: "swap",
-});
-
-// Script face used only for the "Agnes" wordmark.
-const greatVibes = Great_Vibes({
-  variable: "--font-greatvibes",
-  subsets: ["latin"],
-  weight: "400",
   display: "swap",
 });
 
@@ -61,7 +53,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${jakarta.variable} ${playfair.variable} ${greatVibes.variable}`}>
+    <html lang="id" className={`${jakarta.variable} ${playfair.variable}`}>
       <body className="min-h-screen bg-background font-sans antialiased">
         {children}
         <Toaster />

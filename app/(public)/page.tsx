@@ -39,7 +39,7 @@ export default async function HomePage() {
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               Sebuah ruang yang tenang dan aman untuk bercerita, mengenali diri, dan bertumbuh dengan ritmemu sendiri,
-              ditemani {siteConfig.callName} ({siteConfig.psychologistName}, {siteConfig.psychologistTitle}).
+              bersama {siteConfig.psychologistName}, {siteConfig.psychologistTitle}.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg" className="w-full sm:w-auto">
@@ -177,7 +177,7 @@ export default async function HomePage() {
           <Eyebrow>Mengenal lebih dekat</Eyebrow>
           <h2 className="mt-4 font-serif text-[1.75rem] font-semibold sm:text-3xl md:text-4xl">{siteConfig.psychologistName}</h2>
           <p className="mt-1 text-muted-foreground">
-            {siteConfig.psychologistTitle} · akrab disapa {siteConfig.callName}
+            {siteConfig.psychologistTitle} · Psikolog Klinis
           </p>
           <blockquote className="mt-6">
             <p className="font-serif text-xl leading-snug text-peach-800 italic sm:text-2xl">“{siteConfig.philosophy}”</p>
@@ -217,7 +217,7 @@ export default async function HomePage() {
               Kamu boleh mulai sebelum semuanya terasa berat.
             </h2>
             <p className="mt-3 max-w-xl text-foreground/75">
-              Isi formulir singkat terlebih dahulu. Jadwal sesi akan disepakati langsung bersama Bu Agnes melalui WhatsApp.
+              Isi formulir singkat terlebih dahulu. Jadwal sesi akan disepakati langsung melalui WhatsApp.
             </p>
           </div>
           <Button asChild size="lg" className="w-full md:w-auto">

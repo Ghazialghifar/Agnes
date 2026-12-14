@@ -1,4 +1,4 @@
-import { siteConfig, whatsappLink } from "@/config/site";
+import { whatsappLink } from "@/config/site";
 import { formatRupiah } from "@/lib/utils";
 
 /**
@@ -19,7 +19,7 @@ export function buildRequestWhatsappMessage(r: {
   preferredNote?: string;
 }): string {
   const lines = [
-    `Halo ${siteConfig.callName}, saya sudah mengisi formulir konsultasi di website.`,
+    `Halo, saya sudah mengisi formulir konsultasi di website.`,
     "",
     `No. pendaftaran: ${r.requestNumber}`,
     `Nama: ${r.clientName}`,
@@ -50,7 +50,7 @@ export function buildSeminarWhatsappMessage(s: {
   note: string;
 }): string {
   const lines = [
-    `Halo ${siteConfig.callName}, saya ingin mengundang untuk seminar.`,
+    `Halo, saya ingin mengundang untuk seminar.`,
     "",
     `Nama: ${s.contactName}`,
     `Instansi: ${s.institution} (${s.institutionType})`,
@@ -66,5 +66,5 @@ export function buildSeminarWhatsappMessage(s: {
 }
 
 export const HELP_WHATSAPP_MESSAGE =
-  `Halo ${siteConfig.callName}, saya ingin bertanya terkait layanan konseling. ` +
+  `Halo, saya ingin bertanya terkait layanan konseling. ` +
   "Saya paham pendaftaran konsultasi dilakukan lewat website. Pertanyaan/kendala saya:";

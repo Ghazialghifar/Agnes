@@ -11,8 +11,6 @@
 export const siteConfig = {
   brandName: "Psikolog Agnes",
   psychologistName: "Gusniar Octora Azhari",
-  /** How clients address her. */
-  callName: "Bu Agnes",
   psychologistTitle: "M.Psi., Psikolog",
   tagline: "Ruang Aman untuk Memahami Diri dan Bertumbuh",
   philosophy: "Pulih bukan berarti menjadi orang lain, melainkan kembali pulang pada dirimu sendiri.",
@@ -25,7 +23,7 @@ export const siteConfig = {
   approach: "",
   /** Portrait served from /public. Replace the file to change the photo. */
   photoUrl: "/images/bu-agnes.jpg",
-  /** CSS object-position that keeps Bu Agnes in frame when the photo is cropped. */
+  /** CSS object-position that keeps the psychologist in frame when the photo is cropped. */
   photoPosition: "47% 62%",
   instagramHandle: "agnira_",
   instagramUrl: "https://instagram.com/agnira_",

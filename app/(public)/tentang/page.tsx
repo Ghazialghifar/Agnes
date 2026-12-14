@@ -44,7 +44,7 @@ export default function TentangPage() {
               <div>
                 <h2 className="font-serif text-[1.75rem] font-semibold sm:text-3xl md:text-4xl">{s.psychologistName}</h2>
                 <p className="mt-1 text-muted-foreground">
-                  {s.psychologistTitle} · akrab disapa {s.callName}
+                  {s.psychologistTitle}
                 </p>
                 {s.licenseNumber && <p className="mt-1 text-sm text-muted-foreground">Izin praktik: {s.licenseNumber}</p>}
               </div>

@@ -242,7 +242,7 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
         <Alert variant="warning">
           <AlertTitle>Formulir sedang diperbarui</AlertTitle>
           <AlertDescription>
-            Untuk sementara formulir belum bisa dikirim. Silakan hubungi {siteConfig.callName} langsung lewat WhatsApp.
+            Untuk sementara formulir belum bisa dikirim. Silakan hubungi kami langsung lewat WhatsApp.
           </AlertDescription>
         </Alert>
       )}
@@ -454,10 +454,10 @@ function ServiceStep({
                     tahun. Kamu tetap bisa berdiskusi dulu dengan{" "}
                     {whatsappLink() ? (
                       <a href={whatsappLink() ?? undefined} target="_blank" rel="noopener noreferrer" className="underline">
-                        {siteConfig.callName} lewat WhatsApp
+                        kami lewat WhatsApp
                       </a>
                     ) : (
-                      siteConfig.callName
+                      "kami"
                     )}
                     , atau memilih konseling individual.
                   </AlertDescription>
