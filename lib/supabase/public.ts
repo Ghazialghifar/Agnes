@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import type { CatalogService } from "@/lib/services/catalog";
 import { fetchActiveServices } from "@/lib/services/query";
+import { supabaseUrl } from "@/lib/supabase/env";
 
 /**
  * Cookie-less anon client for public, read-only data (services, practice
@@ -12,7 +13,7 @@ import { fetchActiveServices } from "@/lib/services/query";
  * Supabase is not configured so public pages can degrade gracefully.
  */
 export function createPublicClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const url = supabaseUrl();
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key || url.includes("your-project")) return null;
 
