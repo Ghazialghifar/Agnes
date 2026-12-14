@@ -11,7 +11,6 @@ import {
 } from "@/lib/content/focus-areas";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { PsychologistPhoto } from "@/components/home/psychologist-photo";
 
 export const metadata: Metadata = {
@@ -50,7 +49,7 @@ export default function TentangPage() {
                 {s.licenseNumber && <p className="mt-1 text-sm text-muted-foreground">Izin praktik: {s.licenseNumber}</p>}
               </div>
 
-              <blockquote className="rounded-3xl bg-gradient-to-br from-peach-50 to-lilac-50 p-5">
+              <blockquote className="border-l-2 border-peach-300 py-2 pl-5">
                 <p className="font-serif text-lg leading-snug text-peach-800 italic sm:text-xl">“{s.philosophy}”</p>
                 <p className="mt-2 text-sm text-muted-foreground italic">{s.philosophyOriginal}</p>
               </blockquote>
@@ -67,12 +66,10 @@ export default function TentangPage() {
           )}
 
           {s.approach && (
-            <Card className="mt-6">
-              <CardContent className="p-6">
-                <h3 className="mb-3 font-semibold">Pendekatan konseling</h3>
-                <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{s.approach}</p>
-              </CardContent>
-            </Card>
+            <section className="mt-8 border-y border-border py-6">
+              <h3 className="mb-3 font-semibold">Pendekatan konseling</h3>
+              <p className="leading-relaxed whitespace-pre-line text-muted-foreground">{s.approach}</p>
+            </section>
           )}
 
           <section id="area-pendampingan" className="mt-14 scroll-mt-24">
@@ -100,12 +97,12 @@ export default function TentangPage() {
               ))}
             </Accordion>
 
-            <div className="mt-8 grid gap-4 md:grid-cols-2">
-              <div className="rounded-3xl bg-peach-50 p-5 sm:p-6">
+            <div className="mt-8 grid gap-8 md:grid-cols-2">
+              <div className="border-t-2 border-peach-200 py-5">
                 <h3 className="font-serif text-lg font-semibold">Catatan layanan pernikahan</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{MARRIAGE_SERVICE_NOTE}</p>
               </div>
-              <div className="rounded-3xl bg-lilac-50 p-5 sm:p-6">
+              <div className="border-t-2 border-lilac-200 py-5">
                 <h3 className="font-serif text-lg font-semibold">Informasi tambahan</h3>
                 {FOCUS_AREAS_CLOSING.map((t) => (
                   <p key={t} className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -128,10 +125,11 @@ export default function TentangPage() {
 
           <section className="mt-14">
             <h3 className="mb-4 text-center font-serif text-2xl font-semibold">Yang selalu dijaga dalam setiap sesi</h3>
-            <ul className="grid gap-4 sm:grid-cols-2">
-              {VALUES.map((v) => (
-                <li key={v.title} className="rounded-3xl border bg-card p-5 shadow-soft">
-                  <p className="font-medium">{v.title}</p>
+            <ul className="grid border-t border-border sm:grid-cols-2">
+              {VALUES.map((v, i) => (
+                <li key={v.title} className="border-b border-border py-5 sm:px-5 sm:odd:border-r sm:odd:pl-0">
+                  <p className="font-serif text-sm text-peach-600 italic">{String(i + 1).padStart(2, "0")}</p>
+                  <p className="mt-2 font-medium">{v.title}</p>
                   <p className="mt-1 text-sm text-muted-foreground">{v.desc}</p>
                 </li>
               ))}
@@ -152,15 +150,13 @@ export default function TentangPage() {
 
 function ListCard({ title, items }: { title: string; items: string[] }) {
   return (
-    <Card>
-      <CardContent className="p-6">
-        <h3 className="mb-3 font-semibold">{title}</h3>
-        <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">
-          {items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
+    <section className="border-t border-border py-5">
+      <h3 className="mb-3 font-semibold">{title}</h3>
+      <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </section>
   );
 }

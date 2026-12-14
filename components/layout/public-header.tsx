@@ -87,7 +87,7 @@ export function PublicHeader() {
           </SheetTrigger>
           <SheetContent
             side="right"
-            className="flex w-full flex-col border-0 bg-gradient-to-b from-peach-50 via-background to-lilac-50 sm:max-w-sm"
+            className="flex w-full flex-col border-0 bg-background sm:max-w-sm"
           >
             <SheetTitle className="sr-only">Menu</SheetTitle>
             <div className="px-6 pt-5">

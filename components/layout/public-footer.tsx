@@ -27,7 +27,7 @@ export function PublicFooter() {
   const wa = whatsappLink(HELP_WHATSAPP_MESSAGE);
 
   return (
-    <footer className="bg-gradient-to-b from-background to-peach-50">
+    <footer className="border-t border-border bg-peach-50/55">
       <div className="container-page py-12">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="col-span-2 lg:col-span-1">

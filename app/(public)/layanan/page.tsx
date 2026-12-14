@@ -31,7 +31,7 @@ export default async function LayananPage() {
         </div>
 
         {!services ? (
-          <p className="mt-10 rounded-3xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+          <p className="mt-10 border-y border-dashed py-8 text-center text-sm text-muted-foreground">
             Info layanan sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.
           </p>
         ) : (
@@ -43,11 +43,11 @@ export default async function LayananPage() {
         )}
 
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          <div className="rounded-3xl bg-lilac-50 p-5 sm:p-6">
+          <div className="border-t border-lilac-200 py-6 md:pr-7">
             <h2 className="font-serif text-lg font-semibold">Catatan layanan pernikahan</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{MARRIAGE_SERVICE_NOTE}</p>
           </div>
-          <div className="rounded-3xl bg-peach-50 p-5 sm:p-6">
+          <div className="border-t border-peach-200 py-6 md:px-7">
             <h2 className="font-serif text-lg font-semibold">Tentang lokasi tatap muka</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Saat ini {siteConfig.callName} belum memiliki ruang praktik tetap. Sesi tatap muka dilakukan di area{" "}
@@ -55,7 +55,7 @@ export default async function LayananPage() {
               privasimu tetap terjaga.
             </p>
           </div>
-          <div className="rounded-3xl bg-butter-50 p-5 sm:p-6">
+          <div className="border-t border-butter-400 py-6 md:pl-7">
             <h2 className="font-serif text-lg font-semibold">Ganti jadwal & pembatalan</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Bisa diajukan lewat WhatsApp paling lambat 24 jam sebelum sesi. Detailnya ada di{" "}

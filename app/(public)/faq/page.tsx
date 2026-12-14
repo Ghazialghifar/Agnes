@@ -13,10 +13,12 @@ export default function FAQPage() {
   return (
     <div className="py-10 md:py-14">
       <div className="container-page">
-        <div className="mx-auto max-w-2xl">
-          <h1 className="text-center font-serif text-[2rem] font-semibold sm:text-4xl md:text-5xl">Tanya jawab</h1>
-          <p className="mt-3 text-center text-muted-foreground">Beberapa hal yang sering ditanyakan sebelum memulai. Semoga membuatmu sedikit lebih tenang.</p>
-          <Accordion type="single" collapsible className="mt-10 w-full">
+        <div className="mx-auto max-w-3xl">
+          <div className="grid gap-4 border-b border-border pb-8 sm:grid-cols-[0.8fr_1.2fr] sm:items-end">
+            <h1 className="font-serif text-[2rem] font-semibold sm:text-4xl md:text-5xl">Tanya jawab</h1>
+            <p className="text-muted-foreground">Informasi mengenai layanan, jadwal, biaya, dan kerahasiaan konseling.</p>
+          </div>
+          <Accordion type="single" collapsible className="mt-2 w-full">
             {FAQ_ITEMS.map((item, index) => (
               <AccordionItem key={item.question} value={`item-${index}`}>
                 <AccordionTrigger>{item.question}</AccordionTrigger>

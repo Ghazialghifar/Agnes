@@ -4,13 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type FieldPath } from "react-hook-form";
-import { ArrowUpRight, Check, CheckCircle2, ChevronLeft, ChevronRight, LoaderCircle, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, ChevronLeft, ChevronRight, LoaderCircle, MessageCircle, ShieldCheck } from "lucide-react";
 
 import { cn, formatRupiah } from "@/lib/utils";
 import {
   AREA_OPTIONS,
   DELIVERY_LABEL,
-  DELIVERY_TONE,
   RELATIONSHIP_OPTIONS,
   TIME_PREFERENCES,
   isRelationshipEligible,
@@ -348,7 +347,7 @@ function ServiceStep({
       ) : services === null ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-36 rounded-3xl" />
+            <Skeleton key={i} className="h-36 rounded-lg" />
           ))}
         </div>
       ) : (
@@ -358,10 +357,10 @@ function ServiceStep({
               <Link
                 key={s.id}
                 href="/seminar"
-                className="group flex flex-col justify-between rounded-3xl border border-dashed bg-card p-5 transition-colors hover:border-primary/40"
+                className="group flex flex-col justify-between border-t-2 border-dashed border-peach-200 bg-card px-1 py-5 text-left transition-colors hover:border-primary/50"
               >
                 <span>
-                  <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", DELIVERY_TONE[s.delivery])}>
+                  <span className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
                     Sekolah & komunitas
                   </span>
                   <span className="mt-3 block font-semibold">{s.name}</span>
@@ -379,16 +378,14 @@ function ServiceStep({
                 aria-checked={selected?.id === s.id}
                 onClick={() => onSelect(s)}
                 className={cn(
-                  "relative rounded-3xl border bg-card p-5 text-left transition-all outline-none hover:-translate-y-0.5 hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/40",
-                  selected?.id === s.id && "border-primary bg-peach-50 shadow-pop",
+                  "relative border-t-2 border-border bg-card px-1 py-5 text-left transition-colors outline-none hover:border-primary/50 focus-visible:ring-[3px] focus-visible:ring-ring/40",
+                  selected?.id === s.id && "border-primary bg-peach-50/60",
                 )}
               >
                 {selected?.id === s.id && (
-                  <span className="absolute top-4 right-4 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                    <Check className="size-4" aria-hidden />
-                  </span>
+                  <span className="absolute top-5 right-1 text-xs font-semibold text-primary">Dipilih</span>
                 )}
-                <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", DELIVERY_TONE[s.delivery])}>
+                <span className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
                   {DELIVERY_LABEL[s.delivery]}
                 </span>
                 <span className="mt-3 block pr-8 font-semibold">{s.name}</span>
@@ -404,7 +401,7 @@ function ServiceStep({
       )}
 
       {selected && selected.highlights.length > 0 && (
-        <Card className="rounded-3xl">
+        <Card className="rounded-none border-x-0 shadow-none">
           <CardContent className="p-5">
             <p className="text-sm font-semibold">Alur {selected.name.toLowerCase()}</p>
             <ol className="mt-3 space-y-2">
@@ -489,7 +486,7 @@ function ServiceStep({
                       key={a.code}
                       htmlFor={id}
                       className={cn(
-                        "flex items-start gap-3 rounded-2xl border bg-card p-4",
+                        "flex items-start gap-3 border-y border-border bg-card px-1 py-4",
                         eligible ? "cursor-pointer hover:border-primary/40" : "opacity-60",
                         checked && "border-lilac-400 bg-lilac-50",
                       )}
@@ -586,7 +583,7 @@ function ServiceStep({
               </FormItem>
             )}
           />
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-peach-50 px-4 py-4 sm:px-5">
+          <div className="flex items-center justify-between gap-3 border-y border-peach-200 bg-peach-50/50 px-1 py-4 sm:px-3">
             <span className="text-sm text-muted-foreground">Estimasi biaya</span>
             <span className="text-lg font-bold">{formatRupiah(total)}</span>
           </div>
@@ -1019,7 +1016,7 @@ function ReviewStep({ form, service }: { form: FormApi; service: CatalogService 
     <section className="space-y-6" aria-labelledby="step-review">
       <StepHeading id="step-review" title="Periksa kembali sebelum dikirim" />
 
-      <Card className="rounded-3xl">
+      <Card className="rounded-none border-x-0 shadow-none">
         <CardContent className="p-0">
           <dl className="divide-y divide-border/60">
             <Row label="Layanan" value={service.name} />
@@ -1117,7 +1114,7 @@ function RequestDone({ result }: { result: RequestResult }) {
         <p className="mt-2 text-muted-foreground">Satu langkah lagi: sepakati jadwal dan pembayaran lewat WhatsApp.</p>
       </div>
 
-      <Card className="rounded-3xl text-left">
+      <Card className="rounded-none border-x-0 text-left shadow-none">
         <CardContent className="p-0">
           <dl className="divide-y divide-border/60">
             <Row label="No. pendaftaran" value={result.requestNumber} strong />

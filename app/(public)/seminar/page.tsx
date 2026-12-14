@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import { getActiveServices } from "@/lib/supabase/public";
 import { formatRupiah } from "@/lib/utils";
-import { Card, CardContent } from "@/components/ui/card";
 import { SeminarForm } from "./seminar-form";
 
 export const metadata: Metadata = {
@@ -27,13 +26,13 @@ export default async function SeminarPage() {
               "Seminar edukasi seputar kesehatan mental, parenting, pendidikan, dan pengembangan diri untuk sekolah dan komunitas."}
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <ul className="mt-6 grid border-t border-border sm:grid-cols-2">
             {(seminar?.highlights ?? []).map((t) => (
-              <span key={t} className="rounded-full bg-lilac-100 px-3 py-1.5 text-sm font-medium text-lilac-800">
+              <li key={t} className="border-b border-border py-3 text-sm text-lilac-800 sm:odd:pr-4 sm:even:pl-4">
                 {t}
-              </span>
+              </li>
             ))}
-          </div>
+          </ul>
 
           {seminar && (
             <p className="mt-6 text-lg">
@@ -42,12 +41,10 @@ export default async function SeminarPage() {
             </p>
           )}
 
-          <Card className="mt-8 rounded-3xl">
-            <CardContent className="p-4 sm:p-6">
-              <h2 className="mb-5 font-serif text-xl font-semibold">Ceritakan tentang acaramu</h2>
-              <SeminarForm />
-            </CardContent>
-          </Card>
+          <section className="mt-10 border-t-2 border-peach-200 pt-7">
+            <h2 className="mb-6 font-serif text-xl font-semibold">Ceritakan tentang acaramu</h2>
+            <SeminarForm />
+          </section>
         </div>
       </div>
     </div>

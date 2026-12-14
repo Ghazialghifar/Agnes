@@ -21,7 +21,7 @@ const STEPS = [
 ];
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
-  return <p className="text-[11px] font-semibold tracking-[0.28em] text-peach-800 uppercase">{children}</p>;
+  return <p className="text-xs font-semibold tracking-[0.12em] text-peach-800 uppercase">{children}</p>;
 }
 
 export default async function HomePage() {
@@ -54,11 +54,11 @@ export default async function HomePage() {
             <p className="mt-5 text-sm text-muted-foreground">Ceritamu dijaga penuh kerahasiaan, tanpa penghakiman.</p>
           </div>
 
-          <figure className="relative mx-auto w-full max-w-[20rem] sm:max-w-sm md:max-w-none">
-            <PsychologistPhoto priority className="rounded-[2.5rem]" />
-            <figcaption className="absolute inset-x-4 bottom-4 rounded-2xl bg-card/85 px-4 py-3 backdrop-blur">
+          <figure className="mx-auto w-full max-w-[20rem] border-l border-peach-200 pl-4 sm:max-w-sm md:max-w-none md:pl-6">
+            <PsychologistPhoto priority className="rounded-[1.25rem] shadow-none ring-0" />
+            <figcaption className="mt-4 border-t border-border/70 pt-3">
               <span className="block font-serif text-base leading-tight">{siteConfig.psychologistName}</span>
-              <span className="block text-xs text-muted-foreground">{siteConfig.psychologistTitle}</span>
+              <span className="mt-1 block text-xs text-muted-foreground">{siteConfig.psychologistTitle}</span>
             </figcaption>
           </figure>
         </div>
@@ -93,8 +93,8 @@ export default async function HomePage() {
       {/* Ruang Jeda teaser */}
       <section className="pb-14 md:pb-20">
         <div className="container-page">
-          <div className="grid items-center gap-8 rounded-[2rem] bg-gradient-to-br from-lilac-50 to-peach-50 p-6 sm:p-8 md:grid-cols-[1.1fr_1fr] md:rounded-[2.5rem] md:p-12">
-            <div>
+          <div className="grid items-center gap-10 border-y border-border bg-lilac-50/45 py-10 md:grid-cols-[1.1fr_1fr] md:px-8 md:py-14">
+            <div className="px-1 sm:px-6 md:px-0">
               <Eyebrow>Ruang Jeda</Eyebrow>
               <h2 className="mt-3 font-serif text-[1.75rem] leading-tight font-semibold sm:text-3xl md:text-4xl">
                 Bagaimana kabar hatimu hari ini?
@@ -107,11 +107,11 @@ export default async function HomePage() {
                 <Link href="/ruang-jeda">Singgah di Ruang Jeda</Link>
               </Button>
             </div>
-            <div aria-hidden className="rounded-3xl bg-card/80 p-6 shadow-soft">
+            <div aria-hidden className="border-l border-lilac-200 pl-6 md:pl-10">
               <p className="font-serif text-lg leading-snug italic">Hari ini, hatimu terasa lebih dekat dengan…</p>
-              <ul className="mt-5 flex flex-wrap gap-2">
+              <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-0">
                 {FEELINGS.map((f) => (
-                  <li key={f.id} className="rounded-full border border-border bg-background px-3.5 py-1.5 text-sm text-muted-foreground">
+                  <li key={f.id} className="border-b border-border/70 py-2.5 text-sm text-muted-foreground">
                     {f.label}
                   </li>
                 ))}
@@ -159,12 +159,12 @@ export default async function HomePage() {
         <div className="container-page">
           <Eyebrow>Cara memulai</Eyebrow>
           <h2 className="mt-3 font-serif text-[1.75rem] font-semibold sm:text-3xl md:text-4xl">Empat langkah kecil untuk memulai</h2>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-8 grid border-t border-butter-200 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="rounded-3xl bg-card p-6 shadow-soft">
-                <span className="font-serif text-3xl text-peach-400 italic">{String(i + 1).padStart(2, "0")}</span>
-                <p className="mt-3 font-semibold">{s.title}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
+              <li key={s.title} className="border-b border-butter-200 py-6 sm:px-5 lg:border-r lg:border-b-0 lg:first:pl-0 lg:last:border-r-0">
+                <span className="font-serif text-xl text-peach-500 italic">{String(i + 1).padStart(2, "0")}</span>
+                <p className="mt-4 font-semibold">{s.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
               </li>
             ))}
           </ol>
@@ -210,19 +210,19 @@ export default async function HomePage() {
       </section>
 
       {/* Closing CTA */}
-      <section className="pb-14 md:pb-20">
-        <div className="container-page">
-          <div className="rounded-[2rem] bg-gradient-to-br from-peach-100 via-lilac-100 to-butter-100 px-5 py-12 text-center md:rounded-[2.5rem] md:py-16">
+      <section className="border-y border-peach-200 bg-peach-50 py-14 md:py-20">
+        <div className="container-page grid items-end gap-6 md:grid-cols-[1fr_auto]">
+          <div>
             <h2 className="font-serif text-[1.75rem] font-semibold text-peach-800 sm:text-3xl md:text-4xl">
-              Langkah kecil pun sudah berarti.
+              Kamu boleh mulai sebelum semuanya terasa berat.
             </h2>
-            <p className="mx-auto mt-3 max-w-md text-foreground/80">
-              Kamu tidak perlu menunggu semuanya terasa berat untuk boleh bercerita. Ruang ini selalu terbuka untukmu.
+            <p className="mt-3 max-w-xl text-foreground/75">
+              Isi formulir singkat terlebih dahulu. Jadwal sesi akan disepakati langsung bersama Bu Agnes melalui WhatsApp.
             </p>
-            <Button asChild size="lg" className="mt-7 w-full sm:w-auto">
-              <Link href="/booking">Mulai Konsultasi</Link>
-            </Button>
           </div>
+          <Button asChild size="lg" className="w-full md:w-auto">
+            <Link href="/booking">Mulai Konsultasi</Link>
+          </Button>
         </div>
       </section>
     </div>

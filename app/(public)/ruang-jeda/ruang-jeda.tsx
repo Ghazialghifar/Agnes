@@ -51,7 +51,7 @@ export function RuangJeda() {
                 type="button"
                 onClick={() => setFeeling(f)}
                 className={cn(
-                  "flex min-h-20 flex-col items-center justify-center gap-2 rounded-3xl border border-transparent p-4 text-[15px] font-medium transition-transform hover:-translate-y-1 hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
+                  "flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl shadow-none border border-transparent p-4 text-[15px] font-medium transition-colors hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
                   f.tone,
                 )}
               >
@@ -74,7 +74,7 @@ export function RuangJeda() {
                 key={label}
                 type="button"
                 onClick={() => setIntensity(i + 1)}
-                className="flex flex-col items-center gap-2 rounded-2xl border bg-card px-1 py-3 text-center text-[11px] leading-tight font-medium transition-colors hover:border-primary/50 sm:p-3 sm:text-xs"
+                className="flex flex-col items-center gap-2 rounded-lg border bg-card px-1 py-3 text-center text-[11px] leading-tight font-medium transition-colors hover:border-primary/50 sm:p-3 sm:text-xs"
               >
                 <span
                   aria-hidden
@@ -109,7 +109,7 @@ function Result({ feeling, intensity, onRestart }: { feeling: Feeling; intensity
     <section className="animate-pop-in space-y-6" aria-live="polite">
       <BackButton onClick={onRestart} />
 
-      <Card className={cn("rounded-3xl border-0", feeling.tone)}>
+      <Card className={cn("rounded-xl shadow-none border-0", feeling.tone)}>
         <CardContent className="space-y-3 p-6">
           <p className="text-xs font-semibold tracking-[0.2em] uppercase opacity-80">{feeling.label}</p>
           <p className="font-serif text-xl leading-snug font-semibold">{feeling.validation}</p>
@@ -130,7 +130,7 @@ function Result({ feeling, intensity, onRestart }: { feeling: Feeling; intensity
 
       <Exercise kind={feeling.exercise} />
 
-      <Card className="rounded-3xl">
+      <Card className="rounded-xl shadow-none">
         <CardContent className="space-y-3 p-6">
           <p className="text-sm font-semibold">Pertanyaan refleksi</p>
           <label htmlFor="journal" className="block font-serif text-lg font-semibold">
@@ -141,7 +141,7 @@ function Result({ feeling, intensity, onRestart }: { feeling: Feeling; intensity
         </CardContent>
       </Card>
 
-      <Card className="rounded-3xl bg-peach-50">
+      <Card className="rounded-xl shadow-none bg-peach-50">
         <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-serif text-lg font-semibold">Ingin bercerita lebih jauh?</p>
@@ -211,7 +211,7 @@ function Breathing() {
   const scale = running ? p.scale : 0.55;
 
   return (
-    <Card className="rounded-3xl">
+    <Card className="rounded-xl shadow-none">
       <CardContent className="flex flex-col items-center gap-5 p-6 text-center">
         <p className="text-sm font-semibold">Napas 4-2-6 · {TOTAL_ROUNDS} putaran (sekitar 1 menit)</p>
         <div className="relative flex size-52 items-center justify-center sm:size-56">
@@ -257,7 +257,7 @@ function Grounding() {
   const [i, setI] = React.useState(0);
   const step = GROUNDING_STEPS[i];
   return (
-    <Card className="rounded-3xl">
+    <Card className="rounded-xl shadow-none">
       <CardContent className="space-y-5 p-6 text-center">
         <p className="text-sm font-semibold">Grounding 5-4-3-2-1</p>
         {step ? (
@@ -294,7 +294,7 @@ function Compassion() {
   const [i, setI] = React.useState(0);
   const line = COMPASSION_LINES[i];
   return (
-    <Card className="rounded-3xl">
+    <Card className="rounded-xl shadow-none">
       <CardContent className="space-y-5 p-6 text-center">
         <p className="text-sm font-semibold">Jeda welas asih</p>
         <p className="text-sm text-muted-foreground">Letakkan tangan di dada, tarik napas pelan, lalu ucapkan dalam hati:</p>
@@ -326,7 +326,7 @@ function Compassion() {
 function Naming() {
   const [picked, setPicked] = React.useState<string[]>([]);
   return (
-    <Card className="rounded-3xl">
+    <Card className="rounded-xl shadow-none">
       <CardContent className="space-y-5 p-6">
         <p className="text-sm font-semibold">Beri nama perasaanmu</p>
         <p className="font-serif text-lg font-semibold">Di balik rasa kesal itu, mungkin ada rasa…</p>
@@ -340,7 +340,7 @@ function Naming() {
                 aria-pressed={on}
                 onClick={() => setPicked((p) => (on ? p.filter((x) => x !== w) : [...p, w]))}
                 className={cn(
-                  "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                  "rounded-lg border px-4 py-2 text-sm font-medium transition-colors",
                   on ? "border-peach-400 bg-peach-100 text-peach-800" : "bg-card hover:border-primary/40",
                 )}
               >
