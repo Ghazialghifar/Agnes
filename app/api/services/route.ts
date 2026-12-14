@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { createPublicClient } from "@/lib/supabase/public";
-import { SERVICE_COLUMNS, toCatalogService } from "@/lib/services/catalog";
+import { fetchActiveServices } from "@/lib/services/query";
 
 export const dynamic = "force-dynamic";
 
@@ -13,17 +13,19 @@ export async function GET() {
   }
 
   const [services, settings] = await Promise.all([
-    supabase.from("services").select(SERVICE_COLUMNS).eq("active", true).order("sort_order", { ascending: true }),
+    fetchActiveServices(supabase),
     supabase.from("practice_settings").select("min_client_age, underage_policy").eq("id", 1).maybeSingle(),
   ]);
 
-  if (services.error || settings.error) {
+  if (!services.services || settings.error) {
     return NextResponse.json({ error: "Gagal memuat layanan. Silakan coba lagi." }, { status: 500 });
   }
 
   return NextResponse.json(
     {
-      services: (services.data ?? []).map(toCatalogService),
+      services: services.services,
+      /** True while the database still misses migration 7: sending the form would fail. */
+      outdated: services.outdated,
       policy: {
         minClientAge: settings.data?.min_client_age ?? 18,
         underagePolicy: settings.data?.underage_policy ?? "",

@@ -5,6 +5,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { consultationRequestSchema } from "@/lib/validations/intake";
 import { toWhatsAppNumber } from "@/lib/utils";
 import { requestWhatsappUrl } from "@/lib/booking/whatsapp";
+import { OUTDATED_DB_HINT } from "@/lib/services/query";
 import {
   AREA_OPTIONS,
   SERVICE_COLUMNS,
@@ -82,10 +83,17 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const [{ data: settings }, { data: serviceRow }] = await Promise.all([
+  const [{ data: settings }, { data: serviceRow, error: serviceError }] = await Promise.all([
     supabase.from("practice_settings").select("min_client_age, underage_policy").eq("id", 1).maybeSingle(),
     supabase.from("services").select(SERVICE_COLUMNS).eq("id", serviceId).eq("active", true).maybeSingle(),
   ]);
+  if (serviceError?.code === "42703") {
+    console.error(OUTDATED_DB_HINT);
+    return NextResponse.json(
+      { error: "Sistem pendaftaran sedang diperbarui. Silakan coba lagi nanti atau hubungi kami lewat WhatsApp." },
+      { status: 503 },
+    );
+  }
   if (!serviceRow) return NextResponse.json({ error: RPC_ERRORS.SERVICE_UNAVAILABLE!.message }, { status: 400 });
   const service = toCatalogService(serviceRow);
 

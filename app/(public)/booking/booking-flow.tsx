@@ -116,6 +116,7 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
   const [services, setServices] = React.useState<CatalogService[] | null>(null);
   const [policy, setPolicy] = React.useState<Policy | null>(null);
   const [loadError, setLoadError] = React.useState<string | null>(null);
+  const [outdated, setOutdated] = React.useState(false);
   const [service, setService] = React.useState<CatalogService | null>(null);
   const [stepError, setStepError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
@@ -136,13 +137,14 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.error ?? "Gagal memuat layanan.");
-        return body as { services: CatalogService[]; policy: Policy };
+        return body as { services: CatalogService[]; policy: Policy; outdated?: boolean };
       })
       .then((body) => {
         if (cancelled) return;
         const counseling = body.services.filter((s) => s.requestFlow === "counseling");
         setServices(body.services);
         setPolicy(body.policy);
+        setOutdated(body.outdated === true);
         const pre = counseling.find((s) => s.slug === initialServiceSlug);
         if (pre) setService(pre);
       })
@@ -236,6 +238,15 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
       <p className="text-sm font-medium sm:hidden">
         Langkah {step + 1} dari {STEPS.length}: {STEPS[step]?.label}
       </p>
+
+      {outdated && (
+        <Alert variant="warning">
+          <AlertTitle>Formulir sedang diperbarui</AlertTitle>
+          <AlertDescription>
+            Untuk sementara formulir belum bisa dikirim. Silakan hubungi {siteConfig.callName} langsung lewat WhatsApp.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {submitError && (
         <Alert variant="destructive">

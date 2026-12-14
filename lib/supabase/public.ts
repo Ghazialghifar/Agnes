@@ -3,7 +3,8 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/types/database";
-import { SERVICE_COLUMNS, toCatalogService, type CatalogService } from "@/lib/services/catalog";
+import type { CatalogService } from "@/lib/services/catalog";
+import { fetchActiveServices } from "@/lib/services/query";
 
 /**
  * Cookie-less anon client for public, read-only data (services, practice
@@ -24,11 +25,6 @@ export function createPublicClient() {
 export async function getActiveServices(): Promise<CatalogService[] | null> {
   const supabase = createPublicClient();
   if (!supabase) return null;
-  const { data, error } = await supabase
-    .from("services")
-    .select(SERVICE_COLUMNS)
-    .eq("active", true)
-    .order("sort_order", { ascending: true });
-  if (error || !data) return null;
-  return data.map(toCatalogService);
+  const { services } = await fetchActiveServices(supabase);
+  return services;
 }

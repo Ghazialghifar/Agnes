@@ -38,6 +38,10 @@ export type CatalogService = {
 export const SERVICE_COLUMNS =
   "id, slug, name, delivery, short_description, description, duration_minutes, price, price_unit, session_count, highlights, addons, request_flow, meeting_platform, location, terms, eligible_relationship_status";
 
+/** Columns available before migration 7; used only as a fallback (see lib/services/query.ts). */
+export const LEGACY_SERVICE_COLUMNS =
+  "id, slug, name, delivery, short_description, description, duration_minutes, price, price_unit, session_count, highlights, addons, request_flow, meeting_platform, location, terms";
+
 type Row = {
   id: string;
   slug: string;
