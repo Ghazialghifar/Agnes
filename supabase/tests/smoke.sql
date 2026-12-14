@@ -31,18 +31,48 @@ begin
   assert (select email from public.clients where id = (select client_id from public.consultation_requests where id = (r ->> 'request_id')::uuid)) = 'uji@example.com', 'email lowercased';
 end $$;
 
--- 3. Add-on not eligible (married > 2 years) must fail
+-- 3. Marriage counseling is only for pranikah or marriage <= 2 years
 do $$
 begin
   perform public.create_consultation_request(
     (select id from public.services where slug = 'konseling-pasangan'),
     '{"full_name":"Klien Uji","email":"uji2@example.com","phone":"6281200000001"}',
     '{"consultation_categories":["Keluarga"],"initial_story":"Cerita uji coba minimal sepuluh karakter","problem_duration":"unsure","daily_activity_impact":"moderate","previous_consultation":"no","consents":{}}',
-    '{"addon_codes":["mcmi"],"relationship_status":"menikah_lebih_2_tahun"}'
+    '{"addon_codes":[],"relationship_status":"menikah_lebih_2_tahun"}'
   );
-  raise exception 'expected ADDON_NOT_ELIGIBLE';
+  -- Wording must not contain the error code, or the assert below would pass on this line.
+  raise exception 'married > 2 years was accepted';
 exception when others then
-  assert sqlerrm like '%ADDON_NOT_ELIGIBLE%', 'unexpected error: ' || sqlerrm;
+  assert sqlerrm like '%SERVICE_NOT_ELIGIBLE%', 'unexpected error: ' || sqlerrm;
+end $$;
+
+-- 3b. New form: no email, identity + eight screening answers; same WhatsApp number reuses the client
+do $$
+declare r1 jsonb; r2 jsonb; c1 uuid; c2 uuid;
+begin
+  r1 := public.create_consultation_request(
+    (select id from public.services where slug = 'konseling-online'),
+    '{"full_name":"Klien Baru","phone":"6281299990000","gender":"perempuan","city":"Bekasi","age":24,"marital_status":"belum_menikah"}',
+    '{"consultation_categories":[],"initial_story":"Cerita uji coba minimal sepuluh karakter","problem_duration":"1_6_months","problem_frequency":"weekly","last_occurrence":"this_week","problem_origin":"Awal mula uji","coping_efforts":"Usaha uji","previous_consultation":"yes","previous_consultation_detail":"Psikolog, 2025","consultation_expectation":"Harapan uji","consents":{"terms":true}}',
+    '{"addon_codes":[],"preferred_times":[]}'
+  );
+  assert (r1 ->> 'amount')::int = 150000, 'online 150k, got ' || (r1 ->> 'amount');
+  select client_id into c1 from public.consultation_requests where id = (r1 ->> 'request_id')::uuid;
+  assert (select age from public.clients where id = c1) = 24, 'age stored';
+  assert (select marital_status from public.clients where id = c1) = 'belum_menikah', 'marital status stored';
+  assert (select email from public.clients where id = c1) is null, 'email optional';
+  assert (select problem_frequency || '/' || last_occurrence from public.intake_responses where request_id = (r1 ->> 'request_id')::uuid)
+    = 'weekly/this_week', 'new screening answers stored';
+
+  r2 := public.create_consultation_request(
+    (select id from public.services where slug = 'konseling-chat'),
+    '{"full_name":"Klien Baru","phone":"6281299990000","age":25}',
+    '{"initial_story":"Cerita uji coba minimal sepuluh karakter","problem_duration":"unsure","previous_consultation":"no","consents":{}}',
+    '{}'
+  );
+  select client_id into c2 from public.consultation_requests where id = (r2 ->> 'request_id')::uuid;
+  assert c1 = c2, 'same WhatsApp number should reuse the client';
+  assert (select age from public.clients where id = c1) = 25, 'age updated';
 end $$;
 
 -- 4. Unknown add-on and seminar service are rejected

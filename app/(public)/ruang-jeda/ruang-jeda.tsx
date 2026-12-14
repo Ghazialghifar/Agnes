@@ -41,7 +41,7 @@ export function RuangJeda() {
 
       {!feeling && (
         <section aria-labelledby="q-feeling" className="animate-pop-in">
-          <h2 id="q-feeling" className="font-serif text-2xl font-bold">
+          <h2 id="q-feeling" className="font-serif text-2xl font-semibold">
             Hari ini, hatimu terasa lebih dekat dengan…
           </h2>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -51,13 +51,10 @@ export function RuangJeda() {
                 type="button"
                 onClick={() => setFeeling(f)}
                 className={cn(
-                  "flex flex-col items-center gap-2 rounded-3xl border border-transparent p-4 text-sm font-semibold transition-transform hover:-translate-y-1 hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
+                  "flex min-h-20 flex-col items-center justify-center gap-2 rounded-3xl border border-transparent p-4 text-[15px] font-medium transition-transform hover:-translate-y-1 hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/40 focus-visible:outline-none",
                   f.tone,
                 )}
               >
-                <span className="text-3xl" aria-hidden>
-                  {f.emoji}
-                </span>
                 {f.label}
               </button>
             ))}
@@ -68,7 +65,7 @@ export function RuangJeda() {
       {feeling && intensity === null && (
         <section aria-labelledby="q-intensity" className="animate-pop-in space-y-5">
           <BackButton onClick={reset} />
-          <h2 id="q-intensity" className="font-serif text-2xl font-bold">
+          <h2 id="q-intensity" className="font-serif text-2xl font-semibold">
             Seberapa kuat rasa {feeling.label.toLowerCase()} itu sekarang?
           </h2>
           <div role="group" aria-label="Intensitas" className="grid grid-cols-5 gap-1.5 sm:gap-2">
@@ -114,10 +111,8 @@ function Result({ feeling, intensity, onRestart }: { feeling: Feeling; intensity
 
       <Card className={cn("rounded-3xl border-0", feeling.tone)}>
         <CardContent className="space-y-3 p-6">
-          <p className="text-4xl" aria-hidden>
-            {feeling.emoji}
-          </p>
-          <p className="font-serif text-xl leading-snug font-bold">{feeling.validation}</p>
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase opacity-80">{feeling.label}</p>
+          <p className="font-serif text-xl leading-snug font-semibold">{feeling.validation}</p>
           <p className="text-sm leading-relaxed opacity-90">{feeling.insight}</p>
         </CardContent>
       </Card>
@@ -137,8 +132,8 @@ function Result({ feeling, intensity, onRestart }: { feeling: Feeling; intensity
 
       <Card className="rounded-3xl">
         <CardContent className="space-y-3 p-6">
-          <p className="text-sm font-semibold">✍️ Pertanyaan refleksi</p>
-          <label htmlFor="journal" className="block font-serif text-lg font-bold">
+          <p className="text-sm font-semibold">Pertanyaan refleksi</p>
+          <label htmlFor="journal" className="block font-serif text-lg font-semibold">
             {feeling.journal}
           </label>
           <Textarea id="journal" rows={4} placeholder="Tulis bebas di sini. Tidak disimpan ke mana pun." autoComplete="off" />
@@ -218,7 +213,7 @@ function Breathing() {
   return (
     <Card className="rounded-3xl">
       <CardContent className="flex flex-col items-center gap-5 p-6 text-center">
-        <p className="text-sm font-semibold">🌬️ Napas 4-2-6 · {TOTAL_ROUNDS} putaran (±1 menit)</p>
+        <p className="text-sm font-semibold">Napas 4-2-6 · {TOTAL_ROUNDS} putaran (sekitar 1 menit)</p>
         <div className="relative flex size-52 items-center justify-center sm:size-56">
           <div className="absolute inset-0 rounded-full bg-peach-50" aria-hidden />
           <div
@@ -226,8 +221,8 @@ function Breathing() {
             className="absolute inset-4 rounded-full bg-gradient-to-br from-peach-200 to-lilac-200 ease-in-out"
             style={{ transform: `scale(${scale})`, transitionProperty: "transform", transitionDuration: `${running ? p.seconds : 0.4}s` }}
           />
-          <p className="relative font-serif text-xl font-bold" aria-live="polite">
-            {done ? "Selesai 🌿" : running ? p.label : "Siap?"}
+          <p className="relative font-serif text-xl font-semibold" aria-live="polite">
+            {done ? "Selesai" : running ? p.label : "Siap?"}
           </p>
         </div>
         {running && (
@@ -264,10 +259,10 @@ function Grounding() {
   return (
     <Card className="rounded-3xl">
       <CardContent className="space-y-5 p-6 text-center">
-        <p className="text-sm font-semibold">🖐️ Grounding 5-4-3-2-1</p>
+        <p className="text-sm font-semibold">Grounding 5-4-3-2-1</p>
         {step ? (
           <>
-            <p key={i} className="animate-pop-in font-serif text-2xl font-bold">
+            <p key={i} className="animate-pop-in font-serif text-2xl font-semibold">
               Sebutkan dalam hati <span className="text-primary">{step.n}</span> {step.text}
             </p>
             <div className="flex justify-center gap-1.5" aria-hidden>
@@ -281,7 +276,7 @@ function Grounding() {
           </>
         ) : (
           <>
-            <p className="font-serif text-2xl font-bold">Kamu kembali ke saat ini 🌿</p>
+            <p className="font-serif text-2xl font-semibold">Kamu kembali ke saat ini.</p>
             <Button type="button" variant="outline" onClick={() => setI(0)}>
               Ulangi
             </Button>
@@ -301,11 +296,11 @@ function Compassion() {
   return (
     <Card className="rounded-3xl">
       <CardContent className="space-y-5 p-6 text-center">
-        <p className="text-sm font-semibold">🤲 Jeda welas asih</p>
+        <p className="text-sm font-semibold">Jeda welas asih</p>
         <p className="text-sm text-muted-foreground">Letakkan tangan di dada, tarik napas pelan, lalu ucapkan dalam hati:</p>
         {line ? (
           <>
-            <p key={i} className="animate-pop-in font-serif text-2xl font-bold">
+            <p key={i} className="animate-pop-in font-serif text-2xl font-semibold">
               “{line}”
             </p>
             <Button type="button" onClick={() => setI(i + 1)}>
@@ -314,7 +309,7 @@ function Compassion() {
           </>
         ) : (
           <>
-            <p className="font-serif text-2xl font-bold">Kamu sudah berbaik hati pada dirimu barusan 💛</p>
+            <p className="font-serif text-2xl font-semibold">Kamu baru saja berbaik hati pada dirimu sendiri.</p>
             <Button type="button" variant="outline" onClick={() => setI(0)}>
               Ulangi
             </Button>
@@ -333,8 +328,8 @@ function Naming() {
   return (
     <Card className="rounded-3xl">
       <CardContent className="space-y-5 p-6">
-        <p className="text-sm font-semibold">🏷️ Beri nama perasaanmu</p>
-        <p className="font-serif text-lg font-bold">Di balik rasa kesal itu, mungkin ada rasa…</p>
+        <p className="text-sm font-semibold">Beri nama perasaanmu</p>
+        <p className="font-serif text-lg font-semibold">Di balik rasa kesal itu, mungkin ada rasa…</p>
         <div className="flex flex-wrap gap-2">
           {EMOTION_WORDS.map((w) => {
             const on = picked.includes(w);

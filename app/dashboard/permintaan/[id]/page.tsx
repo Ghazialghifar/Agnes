@@ -8,7 +8,16 @@ import { REQUEST_PAYMENT, REQUEST_STATUS } from "@/lib/booking/labels";
 import { ageFromDateOfBirth, formatDateTimeWib, wibClockOf, wibDateOf } from "@/lib/datetime";
 import { formatRupiah, toWhatsAppNumber } from "@/lib/utils";
 import { AREA_OPTIONS, RELATIONSHIP_OPTIONS, labelFrom } from "@/lib/services/catalog";
-import { DAILY_IMPACT_LEVELS, GENDER_OPTIONS, PREVIOUS_CONSULTATION_OPTIONS, PROBLEM_DURATIONS } from "@/lib/validations/intake";
+import {
+  DAILY_IMPACT_LEVELS,
+  GENDER_OPTIONS,
+  LAST_OCCURRENCES,
+  MARITAL_STATUS_OPTIONS,
+  PREVIOUS_CONSULTATION_OPTIONS,
+  PROBLEM_DURATIONS,
+  PROBLEM_FREQUENCIES,
+  SCREENING_QUESTIONS,
+} from "@/lib/validations/intake";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,13 +58,17 @@ export default async function RequestDetailPage({
   if (!req) notFound();
 
   const [{ data: client }, { data: intake }] = await Promise.all([
-    supabase.from("clients").select("nickname, date_of_birth, gender, city, occupation").eq("id", req.client_id).maybeSingle(),
+    supabase
+      .from("clients")
+      .select("nickname, date_of_birth, gender, city, occupation, age, marital_status")
+      .eq("id", req.client_id)
+      .maybeSingle(),
     // RLS returns no row unless the signed-in user is the psychologist.
     supabase.from("intake_responses").select("*").eq("request_id", id).maybeSingle(),
   ]);
 
   const addons = Array.isArray(req.addons) ? (req.addons as { name?: string; price?: number }[]) : [];
-  const age = client?.date_of_birth ? ageFromDateOfBirth(client.date_of_birth) : null;
+  const age = client?.age ?? (client?.date_of_birth ? ageFromDateOfBirth(client.date_of_birth) : null);
   const noticeInfo = notice ? NOTICES[notice] : undefined;
   const clientWa = `https://wa.me/${toWhatsAppNumber(req.client_phone)}?text=${encodeURIComponent(
     `Halo ${client?.nickname || req.client_name}, ini terkait pendaftaran konsultasi ${req.request_number}.`,
@@ -178,13 +191,18 @@ export default async function RequestDetailPage({
         <CardContent>
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <Field label="Nama lengkap" value={req.client_name} />
-            <Field label="Nama panggilan" value={client?.nickname} />
-            <Field label="Usia" value={age !== null ? `${age} tahun` : null} />
             <Field label="Jenis kelamin" value={client?.gender ? labelOf(GENDER_OPTIONS, client.gender) : null} />
-            <Field label="WhatsApp" value={req.client_phone} />
-            <Field label="Email" value={req.client_email} />
+            <Field label="Usia" value={age !== null ? `${age} tahun` : null} />
+            <Field
+              label="Status perkawinan"
+              value={client?.marital_status ? labelOf(MARITAL_STATUS_OPTIONS, client.marital_status) : null}
+            />
             <Field label="Domisili" value={client?.city} />
-            <Field label="Pekerjaan / pendidikan" value={client?.occupation} />
+            <Field label="WhatsApp" value={req.client_phone} />
+            {/* Older requests only. */}
+            {client?.nickname && <Field label="Nama panggilan" value={client.nickname} />}
+            {req.client_email && <Field label="Email" value={req.client_email} />}
+            {client?.occupation && <Field label="Pekerjaan / pendidikan" value={client.occupation} />}
           </dl>
         </CardContent>
       </Card>
@@ -192,7 +210,7 @@ export default async function RequestDetailPage({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Lock className="size-4 text-muted-foreground" aria-hidden /> Screening awal (rahasia)
+            <Lock className="size-4 text-muted-foreground" aria-hidden /> Keluhan & asesmen awal (rahasia)
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -206,27 +224,47 @@ export default async function RequestDetailPage({
                 Diisi {formatDateTimeWib(intake.created_at)} WIB · persetujuan versi {intake.consent_version}. Ditampilkan apa
                 adanya, tanpa interpretasi otomatis.
               </p>
-              <Section title="Kategori kebutuhan">
-                <div className="flex flex-wrap gap-1.5">
-                  {intake.consultation_categories.map((c) => (
-                    <Badge key={c} variant="outline">
-                      {c === "Lainnya" && intake.other_category ? `Lainnya: ${intake.other_category}` : c}
-                    </Badge>
-                  ))}
-                </div>
-              </Section>
-              <Section title="Gambaran situasi / permasalahan">
-                <p className="text-[15px] leading-relaxed break-words whitespace-pre-line">{intake.initial_story}</p>
+              {intake.consultation_categories.length > 0 && (
+                <Section title="Area yang dipilih klien">
+                  <div className="flex flex-wrap gap-1.5">
+                    {intake.consultation_categories.map((c) => (
+                      <Badge key={c} variant="outline">
+                        {c === "Lainnya" && intake.other_category ? `Lainnya: ${intake.other_category}` : c}
+                      </Badge>
+                    ))}
+                  </div>
+                </Section>
+              )}
+              <Section title={`1. ${SCREENING_QUESTIONS.initial_story}`}>
+                <LongText value={intake.initial_story} />
               </Section>
               <dl className="grid gap-4 text-sm sm:grid-cols-3">
-                <Field label="Sejak kapan" value={labelOf(PROBLEM_DURATIONS, intake.problem_duration)} />
-                <Field label="Pengaruh ke aktivitas" value={labelOf(DAILY_IMPACT_LEVELS, intake.daily_activity_impact)} />
-                <Field label="Pernah konsultasi" value={labelOf(PREVIOUS_CONSULTATION_OPTIONS, intake.previous_consultation)} />
+                <Field label={`2. ${SCREENING_QUESTIONS.problem_duration}`} value={labelOf(PROBLEM_DURATIONS, intake.problem_duration)} />
+                <Field
+                  label={`3. ${SCREENING_QUESTIONS.problem_frequency}`}
+                  value={intake.problem_frequency ? labelOf(PROBLEM_FREQUENCIES, intake.problem_frequency) : null}
+                />
+                <Field
+                  label={`4. ${SCREENING_QUESTIONS.last_occurrence}`}
+                  value={intake.last_occurrence ? labelOf(LAST_OCCURRENCES, intake.last_occurrence) : null}
+                />
+                {/* Asked by the previous form only. */}
+                {intake.daily_activity_impact && (
+                  <Field label="Pengaruh ke aktivitas" value={labelOf(DAILY_IMPACT_LEVELS, intake.daily_activity_impact)} />
+                )}
               </dl>
-              <Section title="Harapan dari sesi">
-                <p className="text-[15px] leading-relaxed break-words whitespace-pre-line">
-                  {intake.consultation_expectation || <span className="text-muted-foreground">Tidak diisi</span>}
-                </p>
+              <Section title={`5. ${SCREENING_QUESTIONS.problem_origin}`}>
+                <LongText value={intake.problem_origin} />
+              </Section>
+              <Section title={`6. ${SCREENING_QUESTIONS.coping_efforts}`}>
+                <LongText value={intake.coping_efforts} />
+              </Section>
+              <Section title={`7. ${SCREENING_QUESTIONS.previous_consultation}`}>
+                <p className="text-[15px] font-medium">{labelOf(PREVIOUS_CONSULTATION_OPTIONS, intake.previous_consultation)}</p>
+                {intake.previous_consultation_detail && <LongText value={intake.previous_consultation_detail} />}
+              </Section>
+              <Section title={`8. ${SCREENING_QUESTIONS.consultation_expectation}`}>
+                <LongText value={intake.consultation_expectation} />
               </Section>
             </div>
           )}
@@ -242,6 +280,14 @@ function Field({ label, value }: { label: string; value: string | null | undefin
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="font-medium break-words">{value || "-"}</dd>
     </div>
+  );
+}
+
+function LongText({ value }: { value: string | null | undefined }) {
+  return (
+    <p className="text-[15px] leading-relaxed break-words whitespace-pre-line">
+      {value || <span className="text-muted-foreground">Tidak diisi</span>}
+    </p>
   );
 }
 

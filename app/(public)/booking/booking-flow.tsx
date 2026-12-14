@@ -7,16 +7,19 @@ import { useForm, type FieldPath } from "react-hook-form";
 import { ArrowUpRight, Check, CheckCircle2, ChevronLeft, ChevronRight, LoaderCircle, MessageCircle, ShieldCheck } from "lucide-react";
 
 import { cn, formatRupiah } from "@/lib/utils";
-import { ageFromDateOfBirth, todayWib } from "@/lib/datetime";
 import {
   AREA_OPTIONS,
   DELIVERY_LABEL,
   DELIVERY_TONE,
   RELATIONSHIP_OPTIONS,
   TIME_PREFERENCES,
+  isRelationshipEligible,
   labelFrom,
+  needsRelationshipStatus,
   type CatalogService,
 } from "@/lib/services/catalog";
+import { MARRIAGE_SERVICE_NOTE } from "@/lib/content/focus-areas";
+import { siteConfig, whatsappLink } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -29,10 +32,14 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   intakeFormSchema,
   CONSULTATION_CATEGORIES,
-  PROBLEM_DURATIONS,
-  DAILY_IMPACT_LEVELS,
-  PREVIOUS_CONSULTATION_OPTIONS,
   GENDER_OPTIONS,
+  LAST_OCCURRENCES,
+  MARITAL_STATUS_OPTIONS,
+  PREVIOUS_CONSULTATION_OPTIONS,
+  PROBLEM_DURATIONS,
+  PROBLEM_FREQUENCIES,
+  SCREENING_QUESTIONS,
+  labelOf,
   type IntakeFormInput,
   type IntakeFormValues,
 } from "@/lib/validations/intake";
@@ -48,45 +55,48 @@ type RequestResult = {
 };
 
 const STEPS = [
-  { label: "Pilih layanan", emoji: "🌿" },
-  { label: "Data diri", emoji: "🪪" },
-  { label: "Cerita kamu", emoji: "💭" },
-  { label: "Cek & kirim", emoji: "✨" },
+  { label: "Layanan" },
+  { label: "Data diri" },
+  { label: "Keluhan" },
+  { label: "Riwayat & harapan" },
+  { label: "Kirim" },
 ] as const;
 
 const STEP_FIELDS: Partial<Record<number, FieldPath<IntakeFormInput>[]>> = {
   0: ["request.relationship_status", "request.preferred_area", "request.preferred_times", "request.preferred_note"],
-  1: [
-    "client.full_name",
-    "client.nickname",
-    "client.date_of_birth",
-    "client.gender",
-    "client.phone",
-    "client.email",
-    "client.city",
-    "client.occupation",
-  ],
+  1: ["client.full_name", "client.gender", "client.age", "client.marital_status", "client.city", "client.phone"],
   2: [
     "categories.categories",
-    "categories.other_category",
     "screening.initial_story",
     "screening.problem_duration",
-    "screening.daily_activity_impact",
+    "screening.problem_frequency",
+    "screening.last_occurrence",
+  ],
+  3: [
+    "screening.problem_origin",
+    "screening.coping_efforts",
     "screening.previous_consultation",
+    "screening.previous_consultation_detail",
     "screening.consultation_expectation",
   ],
 };
 
+// Single-choice questions start unanswered on purpose.
+const UNSET = undefined as never;
+
 const DEFAULT_VALUES: IntakeFormInput = {
   request: { addon_codes: [], preferred_times: [], preferred_note: "" },
-  client: { full_name: "", nickname: "", date_of_birth: "", gender: "", phone: "", email: "", city: "", occupation: "" },
-  categories: { categories: [], other_category: "" },
+  client: { full_name: "", gender: UNSET, age: "", marital_status: UNSET, city: "", phone: "" },
+  categories: { categories: [] },
   screening: {
     initial_story: "",
-    // Radio questions start unanswered on purpose.
-    problem_duration: undefined as unknown as IntakeFormInput["screening"]["problem_duration"],
-    daily_activity_impact: undefined as unknown as IntakeFormInput["screening"]["daily_activity_impact"],
-    previous_consultation: undefined as unknown as IntakeFormInput["screening"]["previous_consultation"],
+    problem_duration: UNSET,
+    problem_frequency: UNSET,
+    last_occurrence: UNSET,
+    problem_origin: "",
+    coping_efforts: "",
+    previous_consultation: UNSET,
+    previous_consultation_detail: "",
     consultation_expectation: "",
   },
   // Consents are NEVER pre-checked.
@@ -95,9 +105,7 @@ const DEFAULT_VALUES: IntakeFormInput = {
 
 type FormApi = ReturnType<typeof useForm<IntakeFormInput, unknown, IntakeFormValues>>;
 
-function needsRelationship(s: CatalogService | null) {
-  return !!s?.addons.some((a) => a.eligibleRelationshipStatus?.length);
-}
+const needsRelationship = needsRelationshipStatus;
 function isInPerson(s: CatalogService | null) {
   return s?.delivery === "offline" || s?.delivery === "flexible";
 }
@@ -164,17 +172,19 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
 
   const handleNext = async () => {
     if (step === 0) {
-      if (!service) return setStepError("Pilih salah satu layanan dulu, ya.");
-      if (needsRelationship(service) && !form.getValues("request.relationship_status"))
-        return setStepError("Pilih status hubungan kalian dulu, ya.");
+      if (!service) return setStepError("Silakan pilih salah satu layanan terlebih dahulu.");
+      const relationship = form.getValues("request.relationship_status");
+      if (needsRelationship(service) && !relationship) return setStepError("Silakan pilih status pernikahan terlebih dahulu.");
+      if (!isRelationshipEligible(service, relationship))
+        return setStepError("Layanan ini belum tersedia untuk usia pernikahan lebih dari 2 tahun.");
       if (isInPerson(service) && !form.getValues("request.preferred_area"))
-        return setStepError("Pilih area konseling tatap muka dulu, ya.");
+        return setStepError("Silakan pilih area konseling tatap muka terlebih dahulu.");
     }
     const fields = STEP_FIELDS[step];
     if (fields && !(await form.trigger(fields, { shouldFocus: true }))) return;
     if (step === 1 && policy) {
-      const age = ageFromDateOfBirth(form.getValues("client.date_of_birth"));
-      if (age !== null && age < policy.minClientAge) return;
+      const age = Number(form.getValues("client.age"));
+      if (Number.isFinite(age) && age < policy.minClientAge) return;
     }
     goTo(Math.min(step + 1, STEPS.length - 1));
   };
@@ -213,7 +223,7 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
 
   return (
     <div ref={topRef} className="scroll-mt-24 space-y-6">
-      <ol className="grid grid-cols-4 gap-2" aria-label="Langkah pendaftaran">
+      <ol className="grid grid-cols-5 gap-1.5 sm:gap-2" aria-label="Langkah pendaftaran">
         {STEPS.map((s, i) => (
           <li key={s.label} aria-current={i === step ? "step" : undefined} className="space-y-1.5">
             <div className={cn("h-1.5 rounded-full transition-colors", i <= step ? "bg-primary" : "bg-muted")} />
@@ -224,7 +234,7 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
         ))}
       </ol>
       <p className="text-sm font-medium sm:hidden">
-        {STEPS[step]?.emoji} Langkah {step + 1}/{STEPS.length}: {STEPS[step]?.label}
+        Langkah {step + 1} dari {STEPS.length}: {STEPS[step]?.label}
       </p>
 
       {submitError && (
@@ -259,12 +269,13 @@ export function BookingFlow({ initialServiceSlug }: { initialServiceSlug?: strin
             />
           )}
           {step === 1 && <IdentityStep form={form} policy={policy} />}
-          {step === 2 && <StoryStep form={form} />}
-          {step === 3 && service && <ReviewStep form={form} service={service} />}
+          {step === 2 && <ConcernStep form={form} />}
+          {step === 3 && <HistoryStep form={form} />}
+          {step === 4 && service && <ReviewStep form={form} service={service} />}
 
           {stepError && <p role="alert" className="text-sm font-medium text-destructive">{stepError}</p>}
 
-          <div className="sticky bottom-0 -mx-5 flex items-center justify-between gap-3 border-t border-border/60 bg-background/95 px-5 py-4 backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:backdrop-blur-none">
+          <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t border-border/60 bg-background/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:backdrop-blur-none">
             <Button type="button" variant="ghost" disabled={step === 0 || submitting} onClick={() => goTo(step - 1)}>
               <ChevronLeft className="size-4" />
               Kembali
@@ -312,10 +323,10 @@ function ServiceStep({
   return (
     <section className="space-y-6" aria-labelledby="step-service">
       <div>
-        <h2 id="step-service" className="font-serif text-2xl font-bold">
-          Mau konsultasi lewat apa?
+        <h2 id="step-service" className="font-serif text-2xl font-semibold">
+          Pilih layanan yang nyaman untukmu
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">Pilih yang paling nyaman buat kamu. Jadwalnya nanti diatur bareng lewat WhatsApp.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Jadwal akan disepakati bersama lewat WhatsApp setelah formulir terkirim.</p>
       </div>
 
       {error ? (
@@ -405,7 +416,8 @@ function ServiceStep({
           name="request.relationship_status"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Status hubungan kalian</FormLabel>
+              <FormLabel>Status pernikahan</FormLabel>
+              <FormDescription>{MARRIAGE_SERVICE_NOTE}</FormDescription>
               <RadioGroup
                 value={field.value ?? ""}
                 onValueChange={(v) => {
@@ -426,6 +438,23 @@ function ServiceStep({
                 ))}
               </RadioGroup>
               <FormMessage />
+              {selected && relationship && !isRelationshipEligible(selected, relationship) && (
+                <Alert variant="warning">
+                  <AlertTitle>Belum tersedia untuk usia pernikahan lebih dari 2 tahun</AlertTitle>
+                  <AlertDescription>
+                    Untuk permasalahan rumah tangga, layanan ini saat ini khusus pasangan dengan usia pernikahan maksimal 2
+                    tahun. Kamu tetap bisa berdiskusi dulu dengan{" "}
+                    {whatsappLink() ? (
+                      <a href={whatsappLink() ?? undefined} target="_blank" rel="noopener noreferrer" className="underline">
+                        {siteConfig.callName} lewat WhatsApp
+                      </a>
+                    ) : (
+                      siteConfig.callName
+                    )}
+                    , atau memilih konseling individual.
+                  </AlertDescription>
+                </Alert>
+              )}
             </FormItem>
           )}
         />
@@ -487,7 +516,7 @@ function ServiceStep({
           render={({ field }) => (
             <FormItem>
               <FormLabel>Area konseling tatap muka</FormLabel>
-              <FormDescription>Belum ada kantor tetap, jadi lokasi bisa didiskusikan supaya kamu tetap nyaman.</FormDescription>
+              <FormDescription>Lokasi disepakati bersama agar kamu tetap nyaman dan privasimu terjaga.</FormDescription>
               <RadioGroup value={field.value ?? ""} onValueChange={field.onChange} className="grid gap-2 sm:grid-cols-3">
                 {AREA_OPTIONS.map((o) => (
                   <RadioCard key={o.value} value={o.value} id={`area-${o.value}`} label={o.label} />
@@ -506,7 +535,7 @@ function ServiceStep({
             name="request.preferred_times"
             render={({ field }) => (
               <FormItem>
-                <FormLabel optional>Biasanya kamu bisa kapan?</FormLabel>
+                <FormLabel optional>Waktu yang biasanya cocok untukmu</FormLabel>
                 <div className="flex flex-wrap gap-2">
                   {TIME_PREFERENCES.map((t) => {
                     const on = field.value?.includes(t) ?? false;
@@ -557,55 +586,53 @@ function ServiceStep({
 }
 
 // ---------------------------------------------------------------------------
-// Step 1 — identity
+// Step 1 — identity (fields requested by the psychologist)
 // ---------------------------------------------------------------------------
 function IdentityStep({ form, policy }: { form: FormApi; policy: Policy | null }) {
-  const dob = form.watch("client.date_of_birth");
-  const age = dob ? ageFromDateOfBirth(dob) : null;
-  const underage = policy !== null && age !== null && age < policy.minClientAge;
+  const rawAge = form.watch("client.age");
+  const age = rawAge === "" || rawAge === undefined ? null : Number(rawAge);
+  const underage = policy !== null && age !== null && Number.isFinite(age) && age > 0 && age < policy.minClientAge;
 
   return (
     <section className="space-y-5" aria-labelledby="step-identity">
-      <div>
-        <h2 id="step-identity" className="font-serif text-2xl font-bold">
-          Kenalan dulu, yuk
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">Cuma data yang dibutuhkan untuk administrasi dan menghubungimu.</p>
-      </div>
+      <StepHeading id="step-identity" title="Sedikit tentang dirimu">
+        Data ini membantu psikolog mengenalmu sebelum sesi. Hanya dibaca oleh psikolog.
+      </StepHeading>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <TextField form={form} name="client.full_name" label="Nama lengkap" placeholder="Sesuai identitas" autoComplete="name" />
-        <TextField form={form} name="client.nickname" label="Nama panggilan" placeholder="Mau dipanggil apa?" optional autoComplete="nickname" />
-      </div>
+      <TextField form={form} name="client.full_name" label="Nama lengkap" placeholder="Nama lengkapmu" autoComplete="name" />
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <OptionField form={form} name="client.gender" label="Jenis kelamin" options={GENDER_OPTIONS} columns="grid-cols-2" />
+
+      <div className="grid gap-5 sm:grid-cols-[140px_1fr]">
         <FormField
           control={form.control}
-          name="client.date_of_birth"
+          name="client.age"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Tanggal lahir</FormLabel>
+              <FormLabel>Usia</FormLabel>
               <FormControl>
-                <Input {...field} type="date" max={todayWib()} autoComplete="bday" />
+                <Input
+                  name={field.name}
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  value={field.value === undefined || field.value === null ? "" : String(field.value)}
+                  onChange={(e) => field.onChange(e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
+                  inputMode="numeric"
+                  placeholder="Contoh: 24"
+                  aria-describedby="age-unit"
+                />
               </FormControl>
-              <FormDescription>{age !== null ? `Usia: ${age} tahun` : "Untuk verifikasi batas usia layanan."}</FormDescription>
+              <FormDescription id="age-unit">Dalam tahun</FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="client.gender"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel optional>Jenis kelamin</FormLabel>
-              <RadioGroup value={field.value ?? ""} onValueChange={field.onChange} className="grid gap-2">
-                {GENDER_OPTIONS.map((o) => (
-                  <RadioCard key={o.value} value={o.value} id={`gender-${o.value}`} label={o.label} className="p-2.5" />
-                ))}
-              </RadioGroup>
-            </FormItem>
-          )}
+        <OptionField
+          form={form}
+          name="client.marital_status"
+          label="Status perkawinan"
+          options={MARITAL_STATUS_OPTIONS}
+          columns="grid-cols-2"
         />
       </div>
 
@@ -619,15 +646,34 @@ function IdentityStep({ form, policy }: { form: FormApi; policy: Policy | null }
         </Alert>
       )}
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <TextField form={form} name="client.phone" label="Nomor WhatsApp" placeholder="081234567890" type="tel" autoComplete="tel" />
-        <TextField form={form} name="client.email" label="Email" placeholder="nama@email.com" type="email" autoComplete="email" />
-      </div>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <TextField form={form} name="client.city" label="Domisili" placeholder="Kota" optional autoComplete="address-level2" />
-        <TextField form={form} name="client.occupation" label="Pekerjaan / status pendidikan" placeholder="Contoh: mahasiswa" optional />
-      </div>
+      <TextField
+        form={form}
+        name="client.city"
+        label="Domisili"
+        placeholder="Contoh: Bekasi Selatan, Kota Bekasi"
+        autoComplete="address-level2"
+      />
+      <TextField
+        form={form}
+        name="client.phone"
+        label="Nomor WhatsApp"
+        placeholder="081234567890"
+        type="tel"
+        autoComplete="tel"
+        description="Untuk menyepakati jadwal dan pembayaran."
+      />
     </section>
+  );
+}
+
+function StepHeading({ id, title, children }: { id: string; title: string; children?: React.ReactNode }) {
+  return (
+    <div>
+      <h2 id={id} className="font-serif text-2xl font-semibold">
+        {title}
+      </h2>
+      {children && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{children}</p>}
+    </div>
   );
 }
 
@@ -639,14 +685,16 @@ function TextField({
   optional,
   type = "text",
   autoComplete,
+  description,
 }: {
   form: FormApi;
-  name: "client.full_name" | "client.nickname" | "client.phone" | "client.email" | "client.city" | "client.occupation";
+  name: "client.full_name" | "client.phone" | "client.city";
   label: string;
   placeholder: string;
   optional?: boolean;
   type?: string;
   autoComplete?: string;
+  description?: string;
 }) {
   return (
     <FormField
@@ -658,6 +706,7 @@ function TextField({
           <FormControl>
             <Input {...field} value={field.value ?? ""} type={type} autoComplete={autoComplete} placeholder={placeholder} />
           </FormControl>
+          {description && <FormDescription>{description}</FormDescription>}
           <FormMessage />
         </FormItem>
       )}
@@ -665,36 +714,121 @@ function TextField({
   );
 }
 
-// ---------------------------------------------------------------------------
-// Step 2 — concerns & screening
-// ---------------------------------------------------------------------------
-function StoryStep({ form }: { form: FormApi }) {
-  const selected = form.watch("categories.categories") ?? [];
-  const story = form.watch("screening.initial_story") ?? "";
-  const expectation = form.watch("screening.consultation_expectation") ?? "";
+type OptionName =
+  | "client.gender"
+  | "client.marital_status"
+  | "screening.problem_duration"
+  | "screening.problem_frequency"
+  | "screening.last_occurrence"
+  | "screening.previous_consultation";
 
+/** Single-choice question rendered as tappable cards (easier than a dropdown on phones). */
+function OptionField({
+  form,
+  name,
+  label,
+  options,
+  columns = "sm:grid-cols-2",
+}: {
+  form: FormApi;
+  name: OptionName;
+  label: React.ReactNode;
+  options: readonly { value: string; label: string }[];
+  columns?: string;
+}) {
   return (
-    <section className="space-y-6" aria-labelledby="step-story">
-      <div>
-        <h2 id="step-story" className="font-serif text-2xl font-bold">
-          Ceritakan secukupnya
-        </h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          Jawabanmu membantu psikolog memahami gambaran awal sebelum sesi. Kamu nggak perlu menceritakan hal yang belum
-          nyaman dibagikan. Jawaban ini hanya dibaca psikolog dan tidak dikirim lewat WhatsApp.{" "}
-          <Link href="/kebijakan-privasi" target="_blank" className="text-primary underline underline-offset-2">
-            Kebijakan privasi
-          </Link>
-        </p>
-      </div>
+    <FormField
+      control={form.control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel className="leading-snug">{label}</FormLabel>
+          <RadioGroup value={(field.value as string | undefined) ?? ""} onValueChange={field.onChange} className={cn("grid gap-2", columns)}>
+            {options.map((o) => (
+              <RadioCard key={o.value} value={o.value} id={`${name}-${o.value}`} label={o.label} className="p-3" />
+            ))}
+          </RadioGroup>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}
+
+function LongAnswer({
+  form,
+  name,
+  label,
+  placeholder,
+  max,
+  rows = 4,
+  optional,
+}: {
+  form: FormApi;
+  name:
+    | "screening.initial_story"
+    | "screening.problem_origin"
+    | "screening.coping_efforts"
+    | "screening.previous_consultation_detail"
+    | "screening.consultation_expectation";
+  label: React.ReactNode;
+  placeholder: string;
+  max: number;
+  rows?: number;
+  optional?: boolean;
+}) {
+  const value = form.watch(name) ?? "";
+  return (
+    <FormField
+      control={form.control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel optional={optional} className="leading-snug">
+            {label}
+          </FormLabel>
+          <FormControl>
+            <Textarea {...field} value={field.value ?? ""} rows={rows} maxLength={max} placeholder={placeholder} />
+          </FormControl>
+          <FormDescription className="text-right">
+            {value.length} / {max}
+          </FormDescription>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}
+
+function Numbered({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <span className="flex gap-2">
+      <span className="font-serif text-primary">{n}.</span>
+      <span>{children}</span>
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Step 2 — keluhan (questions 1-4)
+// ---------------------------------------------------------------------------
+function ConcernStep({ form }: { form: FormApi }) {
+  return (
+    <section className="space-y-6" aria-labelledby="step-concern">
+      <StepHeading id="step-concern" title="Tentang yang sedang kamu alami">
+        Ceritakan sebatas yang kamu nyaman. Jawabanmu hanya dibaca psikolog dan tidak dikirim lewat WhatsApp.{" "}
+        <Link href="/kebijakan-privasi" target="_blank" className="text-primary underline underline-offset-2">
+          Kebijakan privasi
+        </Link>
+      </StepHeading>
 
       <FormField
         control={form.control}
         name="categories.categories"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Apa yang membuat kamu ingin konsultasi?</FormLabel>
-            <FormDescription>Boleh pilih lebih dari satu. Pilihan ini bukan diagnosis.</FormDescription>
+            <FormLabel optional>Area yang paling dekat dengan yang kamu alami</FormLabel>
+            <FormDescription>Boleh lebih dari satu, atau lewati saja bila belum yakin.</FormDescription>
             <div className="flex flex-wrap gap-2">
               {CONSULTATION_CATEGORIES.map((cat) => {
                 const on = field.value?.includes(cat) ?? false;
@@ -708,11 +842,10 @@ function StoryStep({ form }: { form: FormApi }) {
                       field.onChange(on ? cur.filter((c) => c !== cat) : [...cur, cat]);
                     }}
                     className={cn(
-                      "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+                      "rounded-full border px-3.5 py-2 text-sm transition-colors",
                       on ? "border-lilac-400 bg-lilac-100 text-lilac-800" : "bg-card hover:border-primary/40",
                     )}
                   >
-                    {on ? "✓ " : ""}
                     {cat}
                   </button>
                 );
@@ -723,75 +856,95 @@ function StoryStep({ form }: { form: FormApi }) {
         )}
       />
 
-      {selected.includes("Lainnya") && (
-        <FormField
-          control={form.control}
-          name="categories.other_category"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Kategori lainnya</FormLabel>
-              <FormControl>
-                <Input {...field} maxLength={200} placeholder="Tuliskan singkat" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      )}
-
-      <FormField
-        control={form.control}
-        name="screening.initial_story"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Bisa ceritakan sedikit situasi atau permasalahan yang sedang kamu hadapi?</FormLabel>
-            <FormControl>
-              <Textarea
-                {...field}
-                rows={7}
-                maxLength={3000}
-                placeholder="Kamu bisa mulai dari situasi yang terjadi, apa yang kamu rasakan, atau hal yang paling mengganggu pikiranmu."
-              />
-            </FormControl>
-            <FormDescription className="text-right">{story.length} / 3000</FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <ChoiceField form={form} name="screening.problem_duration" label="Sejak kapan kamu mengalami situasi ini?" options={PROBLEM_DURATIONS} />
-      <ChoiceField
+      <LongAnswer
         form={form}
-        name="screening.daily_activity_impact"
-        label="Seberapa besar pengaruhnya ke aktivitas sehari-hari?"
-        options={DAILY_IMPACT_LEVELS}
+        name="screening.initial_story"
+        label={<Numbered n={1}>{SCREENING_QUESTIONS.initial_story}</Numbered>}
+        placeholder="Kamu bisa mulai dari situasi yang terjadi, apa yang kamu rasakan, atau hal yang paling mengganggu pikiranmu."
+        max={3000}
+        rows={6}
       />
-      <ChoiceField
+      <OptionField
+        form={form}
+        name="screening.problem_duration"
+        label={<Numbered n={2}>{SCREENING_QUESTIONS.problem_duration}</Numbered>}
+        options={PROBLEM_DURATIONS}
+      />
+      <OptionField
+        form={form}
+        name="screening.problem_frequency"
+        label={<Numbered n={3}>{SCREENING_QUESTIONS.problem_frequency}</Numbered>}
+        options={PROBLEM_FREQUENCIES}
+      />
+      <OptionField
+        form={form}
+        name="screening.last_occurrence"
+        label={<Numbered n={4}>{SCREENING_QUESTIONS.last_occurrence}</Numbered>}
+        options={LAST_OCCURRENCES}
+      />
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Step 3 — riwayat & harapan (questions 5-8)
+// ---------------------------------------------------------------------------
+function HistoryStep({ form }: { form: FormApi }) {
+  const previous = form.watch("screening.previous_consultation");
+
+  return (
+    <section className="space-y-6" aria-labelledby="step-history">
+      <StepHeading id="step-history" title="Riwayat dan harapanmu">
+        Pertanyaan bertanda opsional boleh dijawab singkat atau dilewati. Kita bisa membicarakannya lebih jauh saat sesi.
+      </StepHeading>
+
+      <LongAnswer
+        form={form}
+        name="screening.problem_origin"
+        label={<Numbered n={5}>{SCREENING_QUESTIONS.problem_origin}</Numbered>}
+        placeholder="Misalnya peristiwa atau masa ketika kamu mulai merasakannya."
+        max={2000}
+        optional
+      />
+      <LongAnswer
+        form={form}
+        name="screening.coping_efforts"
+        label={<Numbered n={6}>{SCREENING_QUESTIONS.coping_efforts}</Numbered>}
+        placeholder="Misalnya bercerita ke teman, menulis jurnal, beribadah, berolahraga, atau hal lain."
+        max={2000}
+        optional
+      />
+      <OptionField
         form={form}
         name="screening.previous_consultation"
-        label="Pernah konsultasi dengan psikolog atau profesional kesehatan mental sebelumnya?"
+        label={<Numbered n={7}>{SCREENING_QUESTIONS.previous_consultation}</Numbered>}
         options={PREVIOUS_CONSULTATION_OPTIONS}
+        columns="sm:grid-cols-3"
       />
-
-      <FormField
-        control={form.control}
+      {previous === "yes" && (
+        <LongAnswer
+          form={form}
+          name="screening.previous_consultation_detail"
+          label="Bila berkenan, ceritakan singkat: dengan siapa, kapan, dan bagaimana hasilnya."
+          placeholder="Contoh: psikolog di kampus, tahun 2025, 3 sesi."
+          max={500}
+          rows={3}
+          optional
+        />
+      )}
+      <LongAnswer
+        form={form}
         name="screening.consultation_expectation"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel optional>Apa yang ingin kamu dapatkan dari sesi ini?</FormLabel>
-            <FormControl>
-              <Textarea {...field} rows={3} maxLength={1500} placeholder="Tuliskan harapanmu" />
-            </FormControl>
-            <FormDescription className="text-right">{expectation.length} / 1500</FormDescription>
-            <FormMessage />
-          </FormItem>
-        )}
+        label={<Numbered n={8}>{SCREENING_QUESTIONS.consultation_expectation}</Numbered>}
+        placeholder="Tuliskan apa yang kamu harapkan, walau singkat."
+        max={1500}
+        rows={3}
       />
 
       <Alert variant="info">
         <AlertDescription>
-          Formulir ini tidak dipantau real-time dan bukan layanan darurat. Kalau kamu atau orang lain dalam bahaya, hubungi
-          112 atau IGD terdekat.{" "}
+          Formulir ini tidak dipantau setiap saat dan bukan layanan darurat. Jika kamu atau orang di sekitarmu berada dalam
+          bahaya, hubungi 112 atau IGD terdekat.{" "}
           <Link href="/disclaimer-darurat" target="_blank" className="underline underline-offset-2">
             Info darurat
           </Link>
@@ -801,42 +954,12 @@ function StoryStep({ form }: { form: FormApi }) {
   );
 }
 
-function ChoiceField({
-  form,
-  name,
-  label,
-  options,
-}: {
-  form: FormApi;
-  name: "screening.problem_duration" | "screening.daily_activity_impact" | "screening.previous_consultation";
-  label: string;
-  options: readonly { value: string; label: string }[];
-}) {
-  return (
-    <FormField
-      control={form.control}
-      name={name}
-      render={({ field }) => (
-        <FormItem>
-          <FormLabel>{label}</FormLabel>
-          <RadioGroup value={field.value ?? ""} onValueChange={field.onChange} className="grid gap-2 sm:grid-cols-2">
-            {options.map((o) => (
-              <RadioCard key={o.value} value={o.value} id={`${name}-${o.value}`} label={o.label} />
-            ))}
-          </RadioGroup>
-          <FormMessage />
-        </FormItem>
-      )}
-    />
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Step 3 — review & consent
 // ---------------------------------------------------------------------------
 const CONSENT_ITEMS: { name: FieldPath<IntakeFormInput>; label: React.ReactNode }[] = [
   { name: "consents.data_processing", label: "Saya setuju data pribadi saya diproses untuk administrasi dan layanan konseling." },
-  { name: "consents.screening_use", label: "Saya setuju jawaban screening digunakan psikolog untuk mempersiapkan sesi." },
+  { name: "consents.screening_use", label: "Saya setuju jawaban keluhan saya digunakan psikolog untuk mempersiapkan sesi." },
   {
     name: "consents.privacy_policy",
     label: (
@@ -879,15 +1002,11 @@ function ReviewStep({ form, service }: { form: FormApi; service: CatalogService 
   const v = form.getValues();
   const addons = service.addons.filter((a) => v.request.addon_codes?.includes(a.code));
   const total = service.price + addons.reduce((n, a) => n + a.price, 0);
-  const categories = (v.categories.categories ?? []).map((c) =>
-    c === "Lainnya" && v.categories.other_category ? `Lainnya: ${v.categories.other_category}` : c,
-  );
+  const categories = v.categories.categories ?? [];
 
   return (
     <section className="space-y-6" aria-labelledby="step-review">
-      <h2 id="step-review" className="font-serif text-2xl font-bold">
-        Cek lagi sebelum dikirim
-      </h2>
+      <StepHeading id="step-review" title="Periksa kembali sebelum dikirim" />
 
       <Card className="rounded-3xl">
         <CardContent className="p-0">
@@ -905,8 +1024,19 @@ function ReviewStep({ form, service }: { form: FormApi; service: CatalogService 
               <Row label="Waktu diharapkan" value={(v.request.preferred_times ?? []).join(", ")} />
             )}
             <Row label="Nama" value={v.client.full_name} />
-            <Row label="Kontak" value={`${v.client.phone} · ${v.client.email}`} />
-            <Row label="Kebutuhan" value={categories.join(", ")} />
+            <Row
+              label="Data diri"
+              value={[
+                labelOf(GENDER_OPTIONS, v.client.gender),
+                v.client.age ? `${String(v.client.age)} tahun` : "",
+                labelOf(MARITAL_STATUS_OPTIONS, v.client.marital_status),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+            <Row label="Domisili" value={v.client.city} />
+            <Row label="WhatsApp" value={v.client.phone} />
+            {categories.length > 0 && <Row label="Area" value={categories.join(", ")} />}
             <Row label="Cerita singkat" value={v.screening.initial_story} multiline />
           </dl>
         </CardContent>
@@ -916,8 +1046,8 @@ function ReviewStep({ form, service }: { form: FormApi; service: CatalogService 
         <MessageCircle aria-hidden />
         <AlertTitle>Setelah ini lanjut ke WhatsApp</AlertTitle>
         <AlertDescription>
-          Kamu akan diarahkan ke WhatsApp untuk mencocokkan jadwal dan info pembayaran. Pesannya hanya berisi nomor
-          pendaftaran, nama, layanan, dan biaya. Ceritamu tetap aman di sistem.
+          Kamu akan diarahkan ke WhatsApp untuk menyepakati jadwal dan pembayaran. Pesannya hanya berisi nomor pendaftaran,
+          nama, layanan, dan biaya. Ceritamu tetap tersimpan aman di sistem.
         </AlertDescription>
       </Alert>
 
@@ -968,12 +1098,12 @@ function Row({ label, value, strong, multiline }: { label: string; value: string
 function RequestDone({ result }: { result: RequestResult }) {
   return (
     <div className="space-y-6 text-center">
-      <div className="mx-auto flex size-16 animate-pop-in items-center justify-center rounded-full bg-mint-100">
-        <CheckCircle2 className="size-9 text-mint-800" aria-hidden />
+      <div className="mx-auto flex size-16 animate-pop-in items-center justify-center rounded-full bg-peach-100">
+        <CheckCircle2 className="size-9 text-peach-800" aria-hidden />
       </div>
       <div>
-        <h2 className="font-serif text-3xl font-bold">Formulirmu sudah masuk 🌱</h2>
-        <p className="mt-2 text-muted-foreground">Langkah terakhir: cocokkan jadwal dan pembayaran lewat WhatsApp.</p>
+        <h2 className="font-serif text-3xl font-semibold">Terima kasih, formulirmu sudah kami terima</h2>
+        <p className="mt-2 text-muted-foreground">Satu langkah lagi: sepakati jadwal dan pembayaran lewat WhatsApp.</p>
       </div>
 
       <Card className="rounded-3xl text-left">
@@ -997,21 +1127,21 @@ function RequestDone({ result }: { result: RequestResult }) {
               Lanjut ke WhatsApp
             </a>
           </Button>
-          <p className="text-sm text-muted-foreground">Pesannya sudah terisi otomatis. Tinggal tekan kirim.</p>
+          <p className="text-sm text-muted-foreground">Pesannya sudah terisi otomatis, kamu tinggal menekan kirim.</p>
         </div>
       ) : (
         <Alert variant="destructive" className="text-left">
           <AlertTitle>WhatsApp belum diatur</AlertTitle>
           <AlertDescription>
-            Simpan nomor pendaftaran <strong>{result.requestNumber}</strong>. Psikolog akan menghubungimu lewat nomor atau
-            email yang kamu isi.
+            Simpan nomor pendaftaran <strong>{result.requestNumber}</strong>. Psikolog akan menghubungimu lewat nomor WhatsApp
+            yang kamu isi.
           </AlertDescription>
         </Alert>
       )}
 
       <p className="mx-auto flex max-w-md items-start gap-2 text-left text-sm text-muted-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-        Jawaban screening tersimpan aman dan hanya dibaca psikolog. Nggak perlu mengirim ulang ceritamu lewat WhatsApp.
+        Jawabanmu tersimpan aman dan hanya dibaca psikolog. Kamu tidak perlu mengirim ulang ceritamu lewat WhatsApp.
       </p>
 
       <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-center">

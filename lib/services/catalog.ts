@@ -31,10 +31,12 @@ export type CatalogService = {
   meetingPlatform: string | null;
   location: string | null;
   terms: string;
+  /** If set, only these relationship statuses may request this service. */
+  eligibleRelationshipStatus: string[] | null;
 };
 
 export const SERVICE_COLUMNS =
-  "id, slug, name, delivery, short_description, description, duration_minutes, price, price_unit, session_count, highlights, addons, request_flow, meeting_platform, location, terms";
+  "id, slug, name, delivery, short_description, description, duration_minutes, price, price_unit, session_count, highlights, addons, request_flow, meeting_platform, location, terms, eligible_relationship_status";
 
 type Row = {
   id: string;
@@ -53,6 +55,7 @@ type Row = {
   meeting_platform: string | null;
   location: string | null;
   terms: string;
+  eligible_relationship_status: string[] | null;
 };
 
 function parseAddons(value: unknown): ServiceAddon[] {
@@ -94,6 +97,7 @@ export function toCatalogService(r: Row): CatalogService {
     meetingPlatform: r.meeting_platform,
     location: r.location,
     terms: r.terms,
+    eligibleRelationshipStatus: r.eligible_relationship_status?.length ? r.eligible_relationship_status : null,
   };
 }
 
@@ -104,7 +108,16 @@ export const DELIVERY_LABEL: Record<Delivery, string> = {
   flexible: "Online / tatap muka",
 };
 
-/** Tailwind classes for the small "sticker" on each service card. */
+/** True when the service asks for the relationship status (marriage counseling). */
+export function needsRelationshipStatus(s: CatalogService | null | undefined): boolean {
+  return !!s && (!!s.eligibleRelationshipStatus?.length || s.addons.some((a) => a.eligibleRelationshipStatus?.length));
+}
+
+export function isRelationshipEligible(s: CatalogService, status: string | null | undefined): boolean {
+  return !s.eligibleRelationshipStatus || (!!status && s.eligibleRelationshipStatus.includes(status));
+}
+
+/** Tailwind classes for the small label on each service card. */
 export const DELIVERY_TONE: Record<Delivery, string> = {
   video: "bg-lilac-100 text-lilac-800",
   chat: "bg-butter-100 text-butter-800",
@@ -113,7 +126,7 @@ export const DELIVERY_TONE: Record<Delivery, string> = {
 };
 
 export const RELATIONSHIP_OPTIONS = [
-  { value: "pranikah", label: "Pranikah (belum menikah)" },
+  { value: "pranikah", label: "Pranikah (sendiri atau bersama pasangan)" },
   { value: "menikah_maks_2_tahun", label: "Menikah, maksimal 2 tahun" },
   { value: "menikah_lebih_2_tahun", label: "Menikah, lebih dari 2 tahun" },
 ] as const;

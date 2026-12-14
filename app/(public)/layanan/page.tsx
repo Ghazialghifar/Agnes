@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { siteConfig } from "@/config/site";
+import { MARRIAGE_SERVICE_NOTE } from "@/lib/content/focus-areas";
 import { getActiveServices } from "@/lib/supabase/public";
 import { ServiceCard } from "@/components/home/service-card";
 
@@ -21,7 +22,7 @@ export default async function LayananPage() {
     <div className="py-10 md:py-14">
       <div className="container-page">
         <div className="max-w-2xl">
-          <span className="sticker bg-lilac-100 text-lilac-800">Harga transparan</span>
+          <p className="text-[11px] font-semibold tracking-[0.28em] text-peach-800 uppercase">Harga transparan</p>
           <h1 className="mt-3 font-serif text-[2rem] font-semibold sm:text-4xl md:text-5xl">Layanan & harga</h1>
           <p className="mt-3 text-muted-foreground">
             Pilih cara bercerita yang paling nyaman untukmu. Setiap sesi dijaga kerahasiaannya, dan jadwal kita atur bersama
@@ -41,9 +42,13 @@ export default async function LayananPage() {
           </div>
         )}
 
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <div className="rounded-3xl bg-lilac-50 p-5 sm:p-6">
+            <h2 className="font-serif text-lg font-semibold">Catatan layanan pernikahan</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{MARRIAGE_SERVICE_NOTE}</p>
+          </div>
           <div className="rounded-3xl bg-peach-50 p-5 sm:p-6">
-            <h2 className="font-serif text-lg font-semibold">📍 Tentang lokasi tatap muka</h2>
+            <h2 className="font-serif text-lg font-semibold">Tentang lokasi tatap muka</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Saat ini {siteConfig.callName} belum memiliki ruang praktik tetap. Sesi tatap muka dilakukan di area{" "}
               {siteConfig.practiceAreas.join(" dan ")}, di tempat yang kita sepakati bersama agar kamu merasa nyaman dan
@@ -51,7 +56,7 @@ export default async function LayananPage() {
             </p>
           </div>
           <div className="rounded-3xl bg-butter-50 p-5 sm:p-6">
-            <h2 className="font-serif text-lg font-semibold">🔁 Ganti jadwal & pembatalan</h2>
+            <h2 className="font-serif text-lg font-semibold">Ganti jadwal & pembatalan</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Bisa diajukan lewat WhatsApp paling lambat 24 jam sebelum sesi. Detailnya ada di{" "}
               <Link href="/kebijakan-pembatalan" className="text-primary underline underline-offset-2">

@@ -148,6 +148,7 @@ export type Database = {
           highlights: Json;
           addons: Json;
           request_flow: "counseling" | "seminar";
+          eligible_relationship_status: string[] | null;
           updated_at: string;
         };
         Insert: {
@@ -273,7 +274,7 @@ export type Database = {
           addons: Json;
           amount: number;
           client_name: string;
-          client_email: string;
+          client_email: string | null;
           client_phone: string;
           relationship_status: "pranikah" | "menikah_maks_2_tahun" | "menikah_lebih_2_tahun" | null;
           preferred_area: "kota_bekasi" | "kabupaten_bekasi" | "diskusikan" | null;
@@ -347,12 +348,14 @@ export type Database = {
           id: string;
           full_name: string;
           nickname: string | null;
-          email: string;
+          email: string | null;
           phone: string;
           date_of_birth: string | null;
           gender: string | null;
           city: string | null;
           occupation: string | null;
+          age: number | null;
+          marital_status: "belum_menikah" | "menikah" | "cerai_hidup" | "cerai_mati" | null;
           last_booking_at: string | null;
           created_at: string;
           updated_at: string;
@@ -361,7 +364,7 @@ export type Database = {
           id?: string;
           full_name: string;
           nickname?: string | null;
-          email: string;
+          email?: string | null;
           phone: string;
           date_of_birth?: string | null;
           gender?: string | null;
@@ -384,9 +387,14 @@ export type Database = {
           other_category: string | null;
           initial_story: string;
           problem_duration: "lt_1_month" | "1_6_months" | "6_12_months" | "gt_1_year" | "unsure";
-          daily_activity_impact: "not_much" | "moderate" | "severe" | "hard_to_tell";
+          daily_activity_impact: "not_much" | "moderate" | "severe" | "hard_to_tell" | null;
           previous_consultation: "yes" | "no" | "prefer_not";
           consultation_expectation: string | null;
+          problem_frequency: "daily" | "weekly" | "monthly" | "rarely" | null;
+          last_occurrence: "today" | "this_week" | "this_month" | "over_month" | null;
+          problem_origin: string | null;
+          coping_efforts: string | null;
+          previous_consultation_detail: string | null;
           extra_answers: Json;
           consent_version: string;
           consent_timestamp: string;
@@ -501,6 +509,7 @@ export type Database = {
       };
       rate_limit_hit: { Args: { p_key: string; p_limit: number; p_window_seconds: number }; Returns: boolean };
       expire_stale_holds: { Args: Record<string, never>; Returns: number };
+      keep_alive: { Args: Record<string, never>; Returns: number };
       create_booking_hold: {
         Args: { p_service_id: string; p_start_at: string; p_client: Json; p_intake: Json };
         Returns: Json;

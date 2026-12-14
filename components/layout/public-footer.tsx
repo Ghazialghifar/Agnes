@@ -4,6 +4,7 @@ import { Mail, MessageCircle } from "lucide-react";
 import { siteConfig, whatsappLink, formatWhatsappDisplay } from "@/config/site";
 import { HELP_WHATSAPP_MESSAGE } from "@/lib/booking/whatsapp";
 import { InstagramIcon } from "@/components/icons/instagram";
+import { Wordmark } from "@/components/brand/wordmark";
 
 const FOOTER_NAV = [
   { href: "/tentang", label: "Profil Psikolog" },
@@ -26,12 +27,12 @@ export function PublicFooter() {
   const wa = whatsappLink(HELP_WHATSAPP_MESSAGE);
 
   return (
-    <footer className="border-t border-border/50 bg-gradient-to-b from-peach-50 to-lilac-50">
+    <footer className="bg-gradient-to-b from-background to-peach-50">
       <div className="container-page py-12">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="col-span-2 lg:col-span-1">
-            <Link href="/" className="font-serif text-xl font-semibold">
-              {siteConfig.brandName}
+            <Link href="/" aria-label={`${siteConfig.brandName}, ke beranda`}>
+              <Wordmark size="lg" />
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
               {siteConfig.psychologistName}, {siteConfig.psychologistTitle}. Ruang yang hangat dan aman untuk bercerita,

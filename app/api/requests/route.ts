@@ -3,10 +3,16 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { createServiceClient } from "@/lib/supabase/server";
 import { consultationRequestSchema } from "@/lib/validations/intake";
-import { ageFromDateOfBirth } from "@/lib/datetime";
 import { toWhatsAppNumber } from "@/lib/utils";
 import { requestWhatsappUrl } from "@/lib/booking/whatsapp";
-import { AREA_OPTIONS, SERVICE_COLUMNS, labelFrom, toCatalogService } from "@/lib/services/catalog";
+import {
+  AREA_OPTIONS,
+  SERVICE_COLUMNS,
+  isRelationshipEligible,
+  labelFrom,
+  needsRelationshipStatus,
+  toCatalogService,
+} from "@/lib/services/catalog";
 
 /**
  * Create a consultation request (service + personal data + screening), then
@@ -22,6 +28,11 @@ const RPC_ERRORS: Record<string, { status: number; message: string }> = {
     message: "Tes kepribadian hanya untuk pasangan pranikah atau usia pernikahan maksimal 2 tahun.",
   },
   INVALID_CLIENT: { status: 400, message: "Data diri tidak valid." },
+  SERVICE_NOT_ELIGIBLE: {
+    status: 400,
+    message:
+      "Untuk permasalahan rumah tangga, layanan ini saat ini khusus usia pernikahan maksimal 2 tahun. Silakan hubungi kami lewat WhatsApp untuk berdiskusi.",
+  },
 };
 
 function hash(value: string): string {
@@ -78,10 +89,8 @@ export async function POST(request: NextRequest) {
   if (!serviceRow) return NextResponse.json({ error: RPC_ERRORS.SERVICE_UNAVAILABLE!.message }, { status: 400 });
   const service = toCatalogService(serviceRow);
 
-  const age = ageFromDateOfBirth(client.date_of_birth);
   const minAge = settings?.min_client_age ?? 18;
-  if (age === null) return NextResponse.json({ error: "Tanggal lahir tidak valid." }, { status: 400 });
-  if (age < minAge) {
+  if (client.age < minAge) {
     return NextResponse.json(
       {
         error:
@@ -92,9 +101,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const needsRelationship = service.addons.some((a) => a.eligibleRelationshipStatus?.length);
+  const needsRelationship = needsRelationshipStatus(service);
   if (needsRelationship && !details.relationship_status) {
-    return NextResponse.json({ error: "Pilih status hubungan kalian terlebih dahulu." }, { status: 400 });
+    return NextResponse.json({ error: "Pilih status pernikahan terlebih dahulu." }, { status: 400 });
+  }
+  if (!isRelationshipEligible(service, details.relationship_status)) {
+    return NextResponse.json({ error: RPC_ERRORS.SERVICE_NOT_ELIGIBLE!.message }, { status: 400 });
   }
   const isInPerson = service.delivery === "offline" || service.delivery === "flexible";
 
@@ -102,22 +114,25 @@ export async function POST(request: NextRequest) {
     p_service_id: serviceId,
     p_client: {
       full_name: client.full_name,
-      nickname: client.nickname || null,
-      email: client.email,
+      email: client.email || null,
       phone: toWhatsAppNumber(client.phone),
-      date_of_birth: client.date_of_birth,
-      gender: client.gender || null,
-      city: client.city || null,
-      occupation: client.occupation || null,
+      gender: client.gender,
+      city: client.city,
+      age: client.age,
+      marital_status: client.marital_status,
     },
     p_intake: {
       consultation_categories: intake.categories.categories,
-      other_category: intake.categories.categories.includes("Lainnya") ? intake.categories.other_category || null : null,
       initial_story: intake.screening.initial_story,
       problem_duration: intake.screening.problem_duration,
-      daily_activity_impact: intake.screening.daily_activity_impact,
+      problem_frequency: intake.screening.problem_frequency,
+      last_occurrence: intake.screening.last_occurrence,
+      problem_origin: intake.screening.problem_origin || null,
+      coping_efforts: intake.screening.coping_efforts || null,
       previous_consultation: intake.screening.previous_consultation,
-      consultation_expectation: intake.screening.consultation_expectation || null,
+      previous_consultation_detail:
+        intake.screening.previous_consultation === "yes" ? intake.screening.previous_consultation_detail || null : null,
+      consultation_expectation: intake.screening.consultation_expectation,
       consents: { ...intake.consents, agreed_at: new Date().toISOString() },
       consent_ip_hash: ipHash,
       consent_user_agent: request.headers.get("user-agent")?.slice(0, 300) ?? null,

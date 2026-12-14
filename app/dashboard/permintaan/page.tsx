@@ -43,7 +43,7 @@ export default async function RequestListPage({
       count: "exact",
     });
   if (filter.statuses) query = query.in("status", filter.statuses);
-  if (q) query = query.or(`client_name.ilike.%${q}%,request_number.ilike.%${q}%,client_email.ilike.%${q}%`);
+  if (q) query = query.or(`client_name.ilike.%${q}%,request_number.ilike.%${q}%,client_email.ilike.%${q}%,client_phone.ilike.%${q}%`);
 
   const orderByScheduled = filter.value === "terjadwal";
   const { data, count, error } = await query
@@ -79,7 +79,7 @@ export default async function RequestListPage({
         <input type="hidden" name="filter" value={filter.value} />
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input name="q" defaultValue={q} placeholder="Cari nama, email, atau nomor" className="pl-10" aria-label="Cari" />
+          <Input name="q" defaultValue={q} placeholder="Cari nama, nomor WhatsApp, atau no. pendaftaran" className="pl-10" aria-label="Cari" />
         </div>
         <Button type="submit" variant="outline">
           Cari

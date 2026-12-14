@@ -23,14 +23,6 @@ export const siteConfig = {
   education: [] as string[],
   experience: [] as string[],
   approach: "",
-  focusAreas: [
-    "Kecemasan",
-    "Depresi",
-    "Gangguan penyesuaian",
-    "Trauma dalam keluarga",
-    "Konflik pasangan",
-    "Gangguan emosional",
-  ],
   /** Portrait served from /public. Replace the file to change the photo. */
   photoUrl: "/images/bu-agnes.jpg",
   /** CSS object-position that keeps Bu Agnes in frame when the photo is cropped. */
@@ -66,12 +58,15 @@ export function formatWhatsappDisplay(): string {
   return n ? `+${n}` : "";
 }
 
-/** Public navigation. Labels are plain-language on purpose (mobile, social-media audience). */
+/** Main navigation: kept short on purpose. Everything else lives in the menu and footer. */
 export const NAV_ITEMS = [
-  { href: "/", label: "Beranda" },
-  { href: "/tentang", label: "Profil Psikolog" },
-  { href: "/layanan", label: "Layanan & Harga" },
+  { href: "/tentang", label: "Profil" },
+  { href: "/layanan", label: "Layanan" },
   { href: "/ruang-jeda", label: "Ruang Jeda" },
+] as const;
+
+export const SECONDARY_NAV = [
   { href: "/faq", label: "Tanya Jawab" },
+  { href: "/seminar", label: "Undang Seminar" },
   { href: "/kontak", label: "Hubungi Kami" },
 ] as const;

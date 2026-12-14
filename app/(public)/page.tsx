@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, Flower2, Leaf, Lock, MessageCircleHeart } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { siteConfig } from "@/config/site";
 import { getActiveServices } from "@/lib/supabase/public";
 import { FAQ_ITEMS } from "@/lib/content/faq";
+import { FOCUS_AREAS, FOCUS_AREAS_INTRO } from "@/lib/content/focus-areas";
+import { FEELINGS } from "@/lib/content/ruang-jeda";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { PsychologistPhoto } from "@/components/home/psychologist-photo";
@@ -11,43 +13,28 @@ import { ServiceCard } from "@/components/home/service-card";
 
 export const revalidate = 300;
 
-const CONCERNS = [
-  "pikiran yang tak kunjung tenang di malam hari",
-  "lelah yang sulit dijelaskan",
-  "hubungan yang sedang renggang",
-  "bimbang di usia dua puluhan",
-  "rasa kurang berharga",
-  "tekanan kuliah & pekerjaan",
-  "luka dalam keluarga",
-  "sulit kembali percaya",
+const STEPS = [
+  { title: "Pilih layanan", desc: "Video call, chat, tatap muka, atau konseling pranikah dan pernikahan." },
+  { title: "Isi data diri", desc: "Nama, usia, domisili, dan beberapa hal sederhana tentang dirimu." },
+  { title: "Ceritakan keluhanmu", desc: "Delapan pertanyaan singkat yang hanya dibaca oleh psikolog." },
+  { title: "Sepakati jadwal", desc: "Lanjut ke WhatsApp untuk menyepakati waktu dan pembayaran." },
 ];
 
-const STEPS = [
-  { emoji: "🌷", title: "Pilih layanan", desc: "Video call, chat, tatap muka, atau konseling pasangan, mana yang paling nyaman untukmu." },
-  { emoji: "🤍", title: "Berkenalan singkat", desc: "Cukup isi data diri yang benar-benar dibutuhkan." },
-  { emoji: "💭", title: "Bercerita secukupnya", desc: "Gambaran awal yang hanya dibaca oleh psikolog." },
-  { emoji: "🕊️", title: "Atur jadwal lewat WhatsApp", desc: "Kita sepakati waktu dan pembayaran, lalu sesi pun dimulai." },
-];
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return <p className="text-[11px] font-semibold tracking-[0.28em] text-peach-800 uppercase">{children}</p>;
+}
 
 export default async function HomePage() {
   const services = await getActiveServices();
 
   return (
     <div className="flex flex-col">
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-peach-50 via-background to-background pt-8 pb-14 md:pt-16 md:pb-24">
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -top-24 -left-20 size-64 animate-float-slow rounded-full bg-peach-100 blur-3xl md:size-96" />
-          <div className="absolute top-24 -right-20 size-64 animate-float rounded-full bg-lilac-100 blur-3xl md:size-96" />
-          <div className="absolute -bottom-24 left-1/4 size-56 animate-float-slow rounded-full bg-butter-100 blur-3xl md:size-80" />
-        </div>
-
-        <div className="container-page relative grid items-center gap-10 md:grid-cols-[1.1fr_1fr] md:gap-14">
+      {/* Hero: no own background, it shares the layout's soft gradient with the header. */}
+      <section className="pt-6 pb-16 md:pt-12 md:pb-24">
+        <div className="container-page grid items-center gap-10 md:grid-cols-[1.1fr_1fr] md:gap-14">
           <div className="min-w-0">
-            <span className="sticker bg-card text-peach-800">
-              <Flower2 className="size-3.5 shrink-0" aria-hidden /> Didampingi langsung oleh psikolog
-            </span>
-            <h1 className="mt-5 font-serif text-[2.1rem] leading-[1.12] font-semibold sm:text-5xl md:text-6xl">
+            <Eyebrow>Konseling online & tatap muka</Eyebrow>
+            <h1 className="mt-5 font-serif text-[2.2rem] leading-[1.12] font-semibold sm:text-5xl md:text-6xl">
               Setiap rasa layak didengar, <em className="text-primary">termasuk rasamu.</em>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -60,63 +47,76 @@ export default async function HomePage() {
                   Mulai Konsultasi <ArrowRight className="size-4" />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-                <Link href="/ruang-jeda">
-                  <Leaf className="size-4" /> Singgah di Ruang Jeda
-                </Link>
+              <Button asChild size="lg" variant="outline" className="w-full bg-card/70 sm:w-auto">
+                <Link href="/ruang-jeda">Singgah di Ruang Jeda</Link>
               </Button>
             </div>
-            <p className="mt-5 flex items-start gap-2 text-sm text-muted-foreground">
-              <Lock className="mt-0.5 size-4 shrink-0" aria-hidden /> Ceritamu dijaga penuh kerahasiaan, tanpa penghakiman.
-            </p>
+            <p className="mt-5 text-sm text-muted-foreground">Ceritamu dijaga penuh kerahasiaan, tanpa penghakiman.</p>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[19rem] sm:max-w-sm md:max-w-none">
+          <figure className="relative mx-auto w-full max-w-[20rem] sm:max-w-sm md:max-w-none">
             <PsychologistPhoto priority className="rounded-[2.5rem]" />
-            <span className="sticker absolute -bottom-3 left-3 bg-mint-100 text-mint-800">🌱 Online & tatap muka</span>
-            <span className="sticker absolute -top-3 right-3 bg-lilac-100 text-lilac-800">💬 Bisa lewat chat</span>
-          </div>
+            <figcaption className="absolute inset-x-4 bottom-4 rounded-2xl bg-card/85 px-4 py-3 backdrop-blur">
+              <span className="block font-serif text-base leading-tight">{siteConfig.psychologistName}</span>
+              <span className="block text-xs text-muted-foreground">{siteConfig.psychologistTitle}</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      {/* Concerns marquee */}
-      <section aria-label="Hal yang sering diceritakan" className="border-y border-peach-100 bg-peach-50 py-4 text-peach-800">
-        <div className="flex overflow-hidden">
-          <ul className="flex shrink-0 animate-marquee gap-8 pr-8 whitespace-nowrap motion-reduce:animate-none">
-            {[...CONCERNS, ...CONCERNS].map((c, i) => (
-              <li key={i} aria-hidden={i >= CONCERNS.length} className="font-serif text-base italic sm:text-lg">
-                ✿ {c}
+      {/* Area pendampingan */}
+      <section className="py-14 md:py-20">
+        <div className="container-page">
+          <div className="max-w-2xl">
+            <Eyebrow>Area pendampingan</Eyebrow>
+            <h2 className="mt-3 font-serif text-[1.75rem] leading-tight font-semibold sm:text-3xl md:text-4xl">
+              Hal-hal yang dapat kita bicarakan bersama
+            </h2>
+            <p className="mt-3 text-muted-foreground">{FOCUS_AREAS_INTRO}</p>
+          </div>
+          <ol className="mt-10 grid gap-x-10 border-t border-border/70 sm:grid-cols-2">
+            {FOCUS_AREAS.map((a, i) => (
+              <li key={a.id} className="flex items-baseline gap-4 border-b border-border/70 py-4">
+                <span className="w-7 shrink-0 font-serif text-sm text-peach-600 italic">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-[15px] leading-snug">{a.title}</span>
               </li>
             ))}
-          </ul>
+          </ol>
+          <Button asChild variant="link" className="mt-6">
+            <Link href="/tentang#area-pendampingan">
+              Lihat rincian setiap area <ArrowRight className="size-4" />
+            </Link>
+          </Button>
         </div>
       </section>
 
       {/* Ruang Jeda teaser */}
-      <section className="py-14 md:py-20">
+      <section className="pb-14 md:pb-20">
         <div className="container-page">
-          <div className="grid items-center gap-8 rounded-[2rem] bg-gradient-to-br from-lilac-50 to-peach-50 p-5 sm:p-7 md:grid-cols-[1.2fr_1fr] md:rounded-[2.5rem] md:p-12">
+          <div className="grid items-center gap-8 rounded-[2rem] bg-gradient-to-br from-lilac-50 to-peach-50 p-6 sm:p-8 md:grid-cols-[1.1fr_1fr] md:rounded-[2.5rem] md:p-12">
             <div>
-              <span className="sticker bg-card text-lilac-800">🌿 Ruang untuk singgah</span>
-              <h2 className="mt-4 font-serif text-[1.75rem] leading-tight font-semibold sm:text-3xl md:text-4xl">
+              <Eyebrow>Ruang Jeda</Eyebrow>
+              <h2 className="mt-3 font-serif text-[1.75rem] leading-tight font-semibold sm:text-3xl md:text-4xl">
                 Bagaimana kabar hatimu hari ini?
               </h2>
               <p className="mt-3 text-muted-foreground">
-                Singgah sejenak di <strong className="text-foreground">Ruang Jeda</strong>, check-in perasaan selama satu menit.
-                Kenali emosimu, pahami mengapa ia hadir, lalu temukan latihan kecil yang menenangkan, dari napas 4-2-6 hingga
-                grounding 5-4-3-2-1. Tanpa login, tanpa ada yang disimpan.
+                Singgah sejenak untuk check-in perasaan selama satu menit. Kenali emosimu, pahami mengapa ia hadir, lalu
+                temukan latihan kecil yang menenangkan. Tanpa login, tanpa ada yang disimpan.
               </p>
               <Button asChild className="mt-6 w-full sm:w-auto">
                 <Link href="/ruang-jeda">Singgah di Ruang Jeda</Link>
               </Button>
             </div>
-            <ul className="grid grid-cols-4 gap-2 text-center text-2xl sm:text-3xl" aria-hidden>
-              {["😰", "🌀", "🌧️", "🫠", "😤", "🫥", "🫂", "🙂"].map((e) => (
-                <li key={e} className="flex aspect-square items-center justify-center rounded-2xl bg-card/90 shadow-soft">
-                  {e}
-                </li>
-              ))}
-            </ul>
+            <div aria-hidden className="rounded-3xl bg-card/80 p-6 shadow-soft">
+              <p className="font-serif text-lg leading-snug italic">Hari ini, hatimu terasa lebih dekat dengan…</p>
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {FEELINGS.map((f) => (
+                  <li key={f.id} className="rounded-full border border-border bg-background px-3.5 py-1.5 text-sm text-muted-foreground">
+                    {f.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </section>
@@ -126,7 +126,8 @@ export default async function HomePage() {
         <div className="container-page">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="font-serif text-[1.75rem] font-semibold sm:text-3xl md:text-4xl">Layanan & harga</h2>
+              <Eyebrow>Layanan</Eyebrow>
+              <h2 className="mt-3 font-serif text-[1.75rem] font-semibold sm:text-3xl md:text-4xl">Layanan & harga</h2>
               <p className="mt-2 text-muted-foreground">Harga jelas sejak awal, agar kamu bisa memilih dengan tenang.</p>
             </div>
             <Button asChild variant="link">
@@ -156,16 +157,12 @@ export default async function HomePage() {
       {/* How it works */}
       <section className="bg-butter-50 py-14 md:py-20">
         <div className="container-page">
-          <h2 className="font-serif text-[1.75rem] font-semibold sm:text-3xl md:text-4xl">Empat langkah kecil untuk memulai</h2>
+          <Eyebrow>Cara memulai</Eyebrow>
+          <h2 className="mt-3 font-serif text-[1.75rem] font-semibold sm:text-3xl md:text-4xl">Empat langkah kecil untuk memulai</h2>
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="rounded-3xl border border-border/70 bg-card p-5 shadow-soft">
-                <div className="flex items-center justify-between">
-                  <span className="text-3xl" aria-hidden>
-                    {s.emoji}
-                  </span>
-                  <span className="font-serif text-4xl font-semibold text-peach-200 italic">0{i + 1}</span>
-                </div>
+              <li key={s.title} className="rounded-3xl bg-card p-6 shadow-soft">
+                <span className="font-serif text-3xl text-peach-400 italic">{String(i + 1).padStart(2, "0")}</span>
                 <p className="mt-3 font-semibold">{s.title}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
               </li>
@@ -177,7 +174,7 @@ export default async function HomePage() {
       {/* Psychologist */}
       <section className="py-14 md:py-20">
         <div className="container-page max-w-3xl text-center">
-          <span className="sticker bg-peach-100 text-peach-800">Mengenal lebih dekat</span>
+          <Eyebrow>Mengenal lebih dekat</Eyebrow>
           <h2 className="mt-4 font-serif text-[1.75rem] font-semibold sm:text-3xl md:text-4xl">{siteConfig.psychologistName}</h2>
           <p className="mt-1 text-muted-foreground">
             {siteConfig.psychologistTitle} · akrab disapa {siteConfig.callName}
@@ -186,13 +183,6 @@ export default async function HomePage() {
             <p className="font-serif text-xl leading-snug text-peach-800 italic sm:text-2xl">“{siteConfig.philosophy}”</p>
             <p className="mt-2 text-sm text-muted-foreground italic">{siteConfig.philosophyOriginal}</p>
           </blockquote>
-          <ul className="mt-6 flex flex-wrap justify-center gap-2" aria-label="Bidang yang didampingi">
-            {siteConfig.focusAreas.map((a) => (
-              <li key={a} className="rounded-full bg-lilac-50 px-3 py-1.5 text-sm text-lilac-800">
-                {a}
-              </li>
-            ))}
-          </ul>
           <Button asChild variant="outline" className="mt-8">
             <Link href="/tentang">Lihat profil psikolog</Link>
           </Button>
@@ -222,9 +212,10 @@ export default async function HomePage() {
       {/* Closing CTA */}
       <section className="pb-14 md:pb-20">
         <div className="container-page">
-          <div className="rounded-[2rem] bg-gradient-to-br from-peach-100 via-lilac-100 to-butter-100 px-5 py-12 text-center text-peach-800 md:rounded-[2.5rem] md:py-16">
-            <MessageCircleHeart className="mx-auto size-10" aria-hidden />
-            <h2 className="mt-4 font-serif text-[1.75rem] font-semibold sm:text-3xl md:text-4xl">Langkah kecil pun sudah berarti.</h2>
+          <div className="rounded-[2rem] bg-gradient-to-br from-peach-100 via-lilac-100 to-butter-100 px-5 py-12 text-center md:rounded-[2.5rem] md:py-16">
+            <h2 className="font-serif text-[1.75rem] font-semibold text-peach-800 sm:text-3xl md:text-4xl">
+              Langkah kecil pun sudah berarti.
+            </h2>
             <p className="mx-auto mt-3 max-w-md text-foreground/80">
               Kamu tidak perlu menunggu semuanya terasa berat untuk boleh bercerita. Ruang ini selalu terbuka untukmu.
             </p>

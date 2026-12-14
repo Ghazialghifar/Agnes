@@ -1,15 +1,20 @@
 import { z } from "zod";
 
-export const CONSULTATION_CATEGORIES = [
-  "Hubungan atau percintaan",
-  "Keluarga",
-  "Pekerjaan atau pendidikan",
-  "Kecemasan dan kekhawatiran",
-  "Stres dan tekanan hidup",
-  "Kepercayaan diri dan self-esteem",
-  "Kehilangan atau kesedihan",
-  "Pengembangan diri",
-  "Lainnya",
+import { FOCUS_AREAS } from "@/lib/content/focus-areas";
+
+/** Optional chips on the screening step: the ten "Area Pendampingan" from the psychologist. */
+export const CONSULTATION_CATEGORIES: readonly string[] = FOCUS_AREAS.map((a) => a.short);
+
+export const GENDER_OPTIONS = [
+  { value: "perempuan", label: "Perempuan" },
+  { value: "laki-laki", label: "Laki-laki" },
+] as const;
+
+export const MARITAL_STATUS_OPTIONS = [
+  { value: "belum_menikah", label: "Belum menikah" },
+  { value: "menikah", label: "Menikah" },
+  { value: "cerai_hidup", label: "Cerai hidup" },
+  { value: "cerai_mati", label: "Cerai mati" },
 ] as const;
 
 export const PROBLEM_DURATIONS = [
@@ -20,6 +25,21 @@ export const PROBLEM_DURATIONS = [
   { value: "unsure", label: "Tidak yakin" },
 ] as const;
 
+export const PROBLEM_FREQUENCIES = [
+  { value: "daily", label: "Hampir setiap hari" },
+  { value: "weekly", label: "Beberapa kali dalam seminggu" },
+  { value: "monthly", label: "Beberapa kali dalam sebulan" },
+  { value: "rarely", label: "Sesekali saja" },
+] as const;
+
+export const LAST_OCCURRENCES = [
+  { value: "today", label: "Hari ini" },
+  { value: "this_week", label: "Dalam seminggu terakhir" },
+  { value: "this_month", label: "Dalam sebulan terakhir" },
+  { value: "over_month", label: "Lebih dari sebulan yang lalu" },
+] as const;
+
+/** Asked by the previous form only. Kept so older requests still display correctly in the dashboard. */
 export const DAILY_IMPACT_LEVELS = [
   { value: "not_much", label: "Tidak terlalu memengaruhi" },
   { value: "moderate", label: "Cukup memengaruhi" },
@@ -28,59 +48,74 @@ export const DAILY_IMPACT_LEVELS = [
 ] as const;
 
 export const PREVIOUS_CONSULTATION_OPTIONS = [
-  { value: "yes", label: "Ya" },
-  { value: "no", label: "Tidak" },
+  { value: "yes", label: "Ya, pernah" },
+  { value: "no", label: "Belum pernah" },
   { value: "prefer_not", label: "Tidak ingin menjawab" },
 ] as const;
 
-export const GENDER_OPTIONS = [
-  { value: "perempuan", label: "Perempuan" },
-  { value: "laki-laki", label: "Laki-laki" },
-  { value: "tidak_ingin_menjawab", label: "Tidak ingin menjawab" },
-] as const;
+/**
+ * Screening questions, worded as the psychologist asked. Used by the form,
+ * the review step and the dashboard so the wording stays identical.
+ */
+export const SCREENING_QUESTIONS = {
+  initial_story: "Ceritakan sedikit masalah yang sedang kamu hadapi.",
+  problem_duration: "Sudah berapa lama kamu menghadapi masalah tersebut?",
+  problem_frequency: "Seberapa sering masalah tersebut mengganggumu?",
+  last_occurrence: "Kapan terakhir kali masalah tersebut muncul?",
+  problem_origin: "Ceritakan bagaimana awal mula masalah tersebut terjadi.",
+  coping_efforts: "Usaha apa saja yang sudah kamu lakukan untuk mengatasi masalah tersebut?",
+  previous_consultation: "Pernahkah kamu mendapatkan penanganan dari psikolog atau psikiater terkait masalah tersebut?",
+  consultation_expectation: "Apa harapanmu dengan mengikuti layanan psikologi ini?",
+} as const;
 
-const optionalText = (max: number) => z.string().trim().max(max).optional();
+const optionalText = (max: number) => z.string().trim().max(max, `Maksimal ${max} karakter`).optional();
 
 export const clientInfoSchema = z.object({
   full_name: z.string().trim().min(2, "Nama lengkap wajib diisi").max(100),
-  nickname: optionalText(30),
-  date_of_birth: z
-    .string({ error: "Tanggal lahir wajib diisi" })
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal lahir wajib diisi"),
-  gender: z.string().max(30).optional(),
+  gender: z.enum(["perempuan", "laki-laki"], { error: "Pilih jenis kelamin" }),
+  age: z.coerce
+    .number({ error: "Isi usia dalam angka" })
+    .int("Isi usia dalam angka")
+    .min(10, "Isi usia dengan benar")
+    .max(100, "Isi usia dengan benar"),
+  marital_status: z.enum(["belum_menikah", "menikah", "cerai_hidup", "cerai_mati"], {
+    error: "Pilih status perkawinan",
+  }),
+  city: z.string().trim().min(2, "Domisili wajib diisi").max(100),
   phone: z
     .string()
     .trim()
     .regex(/^(\+62|62|0)8[0-9]{7,12}$/, "Gunakan nomor WhatsApp Indonesia, contoh 081234567890"),
-  email: z.string().trim().toLowerCase().email("Alamat email tidak valid").max(200),
-  city: optionalText(100),
-  occupation: optionalText(100),
+  /** Not asked anymore; accepted for compatibility. */
+  email: z.string().trim().toLowerCase().email("Alamat email tidak valid").max(200).optional().or(z.literal("")),
 });
 
-export const consultationCategoriesSchema = z
-  .object({
-    categories: z.array(z.enum(CONSULTATION_CATEGORIES)).min(1, "Pilih minimal satu kategori"),
-    other_category: optionalText(200),
-  })
-  .refine((v) => !v.categories.includes("Lainnya") || (v.other_category ?? "").length > 0, {
-    message: "Tuliskan kategori lainnya",
-    path: ["other_category"],
-  });
+export const consultationCategoriesSchema = z.object({
+  categories: z
+    .array(z.string().refine((v) => CONSULTATION_CATEGORIES.includes(v), { message: "Pilihan tidak valid" }))
+    .max(10),
+});
 
 export const screeningSchema = z.object({
   initial_story: z
     .string()
     .trim()
-    .min(10, "Ceritakan setidaknya 10 karakter")
-    .max(3000, "Cerita maksimal 3000 karakter"),
+    .min(10, "Ceritakan setidaknya satu atau dua kalimat")
+    .max(3000, "Maksimal 3000 karakter"),
   problem_duration: z.enum(["lt_1_month", "1_6_months", "6_12_months", "gt_1_year", "unsure"], {
     error: "Pilih salah satu",
   }),
-  daily_activity_impact: z.enum(["not_much", "moderate", "severe", "hard_to_tell"], {
-    error: "Pilih salah satu",
-  }),
+  problem_frequency: z.enum(["daily", "weekly", "monthly", "rarely"], { error: "Pilih salah satu" }),
+  last_occurrence: z.enum(["today", "this_week", "this_month", "over_month"], { error: "Pilih salah satu" }),
+  problem_origin: optionalText(2000),
+  coping_efforts: optionalText(2000),
   previous_consultation: z.enum(["yes", "no", "prefer_not"], { error: "Pilih salah satu" }),
-  consultation_expectation: optionalText(1500),
+  previous_consultation_detail: optionalText(500),
+  consultation_expectation: z
+    .string()
+    .trim()
+    .min(3, "Tuliskan harapanmu, walau singkat")
+    .max(1500, "Maksimal 1500 karakter"),
 });
 
 const mustAgree = z.literal(true, { error: "Persetujuan wajib diberikan" });
@@ -142,3 +177,7 @@ export type ConsultationCategories = z.infer<typeof consultationCategoriesSchema
 export type Screening = z.infer<typeof screeningSchema>;
 export type Consent = z.infer<typeof consentSchema>;
 export type ConsultationRequest = z.infer<typeof consultationRequestSchema>;
+
+export function labelOf(options: readonly { value: string; label: string }[], value: string | null | undefined) {
+  return options.find((o) => o.value === value)?.label ?? value ?? "";
+}

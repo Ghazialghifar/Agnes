@@ -3,104 +3,153 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Flower2, Menu } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { NAV_ITEMS, siteConfig } from "@/config/site";
+import { NAV_ITEMS, SECONDARY_NAV, siteConfig, whatsappLink } from "@/config/site";
+import { HELP_WHATSAPP_MESSAGE } from "@/lib/booking/whatsapp";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Wordmark } from "@/components/brand/wordmark";
 
 export function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
+/**
+ * Transparent at the top so it blends into the page background, then gains a
+ * soft frosted background once the page is scrolled.
+ */
 export function PublicHeader() {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
+
+  React.useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const wa = whatsappLink(HELP_WHATSAPP_MESSAGE);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/50 bg-background/85 backdrop-blur-md">
-      <nav aria-label="Utama" className="container-page flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="flex min-w-0 items-center gap-2">
-          <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-peach-100 text-peach-800">
-            <Flower2 className="size-4" />
-          </span>
-          <span className="truncate font-serif text-lg font-semibold tracking-tight whitespace-nowrap">{siteConfig.brandName}</span>
+    <header
+      className={cn(
+        "sticky top-0 z-40 w-full transition-[background-color,box-shadow,backdrop-filter] duration-300",
+        scrolled ? "bg-background/80 shadow-[0_1px_0_0_var(--border)] backdrop-blur-md" : "bg-transparent",
+      )}
+    >
+      <nav aria-label="Utama" className="container-page flex h-[4.5rem] items-center justify-between gap-4">
+        <Link href="/" aria-label={`${siteConfig.brandName}, ke beranda`} className="shrink-0">
+          <Wordmark />
         </Link>
 
-        <ul className="hidden items-center gap-1 lg:flex">
-          {NAV_ITEMS.map((item) => (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={isActive(pathname, item.href) ? "page" : undefined}
-                className={cn(
-                  "rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
-                  isActive(pathname, item.href)
-                    ? "bg-peach-100 text-peach-800"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        <div className="flex shrink-0 items-center gap-2">
-          {/* On phones the bottom bar already has a "Konsultasi" button. */}
-          <Button asChild size="sm" className="hidden sm:inline-flex">
+        <div className="hidden items-center gap-8 md:flex">
+          <ul className="flex items-center gap-7">
+            {NAV_ITEMS.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "relative py-2 text-[15px] transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-primary after:transition-transform",
+                      active
+                        ? "text-foreground after:scale-x-100"
+                        : "text-muted-foreground after:scale-x-0 hover:text-foreground hover:after:scale-x-100",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <Button asChild size="sm" className="px-5">
             <Link href="/booking">Mulai Konsultasi</Link>
           </Button>
+        </div>
 
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="Buka menu" className="lg:hidden">
-                <Menu />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[85vw] max-w-[320px]">
-              <SheetHeader>
-                <SheetTitle className="font-serif text-lg">{siteConfig.brandName}</SheetTitle>
-              </SheetHeader>
-              <ul className="mt-4 flex flex-col gap-1 px-2">
-                {NAV_ITEMS.map((item) => (
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <button
+              type="button"
+              className="flex items-center gap-2.5 rounded-full px-1 py-2 text-sm font-medium text-foreground md:hidden"
+            >
+              Menu
+              <span aria-hidden className="flex w-5 flex-col items-end gap-[5px]">
+                <span className="h-px w-5 bg-foreground" />
+                <span className="h-px w-3.5 bg-foreground" />
+              </span>
+            </button>
+          </SheetTrigger>
+          <SheetContent
+            side="right"
+            className="flex w-full flex-col border-0 bg-gradient-to-b from-peach-50 via-background to-lilac-50 sm:max-w-sm"
+          >
+            <SheetTitle className="sr-only">Menu</SheetTitle>
+            <div className="px-6 pt-5">
+              <Link href="/" onClick={() => setOpen(false)} aria-label="Ke beranda">
+                <Wordmark />
+              </Link>
+            </div>
+
+            <ul className="mt-10 space-y-1 px-6">
+              {[{ href: "/", label: "Beranda" }, ...NAV_ITEMS].map((item) => {
+                const active = isActive(pathname, item.href);
+                return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                      aria-current={active ? "page" : undefined}
                       className={cn(
-                        "block rounded-2xl px-4 py-3 text-[15px] font-medium transition-colors",
-                        isActive(pathname, item.href)
-                          ? "bg-peach-100 text-peach-800"
-                          : "text-foreground/80 hover:bg-muted hover:text-foreground",
+                        "block py-2 font-serif text-[1.9rem] leading-tight transition-colors",
+                        active ? "text-primary italic" : "text-foreground hover:text-primary",
                       )}
                     >
                       {item.label}
                     </Link>
                   </li>
-                ))}
-                <li className="mt-3 px-2">
-                  <Button asChild className="w-full">
-                    <Link href="/booking" onClick={() => setOpen(false)}>
-                      Mulai Konsultasi
-                    </Link>
-                  </Button>
-                </li>
-                <li>
+                );
+              })}
+            </ul>
+
+            <ul className="mt-6 space-y-1 border-t border-border/70 px-6 pt-6">
+              {SECONDARY_NAV.map((item) => (
+                <li key={item.href}>
                   <Link
-                    href="/seminar"
+                    href={item.href}
                     onClick={() => setOpen(false)}
-                    className="block rounded-2xl px-4 py-3 text-[15px] font-medium text-foreground/80 hover:bg-muted"
+                    className="block py-1.5 text-[15px] text-muted-foreground hover:text-foreground"
                   >
-                    Undang Seminar
+                    {item.label}
                   </Link>
                 </li>
-              </ul>
-            </SheetContent>
-          </Sheet>
-        </div>
+              ))}
+            </ul>
+
+            <div className="mt-auto space-y-3 px-6 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+              <Button asChild size="lg" className="w-full">
+                <Link href="/booking" onClick={() => setOpen(false)}>
+                  Mulai Konsultasi
+                </Link>
+              </Button>
+              {wa && (
+                <a
+                  href={wa}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-center text-sm text-muted-foreground underline-offset-4 hover:underline"
+                >
+                  Ada pertanyaan? Sapa kami di WhatsApp
+                </a>
+              )}
+            </div>
+          </SheetContent>
+        </Sheet>
       </nav>
     </header>
   );

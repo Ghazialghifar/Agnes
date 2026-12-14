@@ -20,7 +20,7 @@ export default async function SeminarPage() {
     <div className="py-10 md:py-14">
       <div className="container-page">
         <div className="mx-auto max-w-3xl">
-          <span className="sticker bg-peach-100 text-peach-800">Sekolah & komunitas</span>
+          <p className="text-[11px] font-semibold tracking-[0.28em] text-peach-800 uppercase">Sekolah & komunitas</p>
           <h1 className="mt-3 font-serif text-[2rem] font-semibold sm:text-4xl">Undang seminar</h1>
           <p className="mt-3 text-muted-foreground">
             {seminar?.description ??

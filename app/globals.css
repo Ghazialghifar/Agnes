@@ -154,6 +154,7 @@
   /* "serif" is the display font for headings (Playfair Display). */
   --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
   --font-display: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-script: var(--font-greatvibes), "Snell Roundhand", cursive;
 
   --radius-sm: calc(var(--radius) - 8px);
   --radius-md: calc(var(--radius) - 4px);
@@ -167,7 +168,6 @@
 
   --animate-float: float 9s ease-in-out infinite;
   --animate-float-slow: float 14s ease-in-out infinite;
-  --animate-marquee: marquee 28s linear infinite;
   --animate-pop-in: pop-in 0.35s ease-out both;
 }
 
@@ -178,15 +178,6 @@
   }
   50% {
     transform: translate3d(0, -14px, 0) scale(1.04);
-  }
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
   }
 }
 

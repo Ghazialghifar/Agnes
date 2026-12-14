@@ -10,7 +10,7 @@ Setelah semua langkah selesai, Anda akan memiliki:
 
 - Satu Supabase project aktif di region Singapore.
 - Tiga nilai di `.env.local`: URL project, publishable/anon key, dan secret/service-role key.
-- Empat migrasi database telah dijalankan.
+- Ketujuh migrasi database telah dijalankan.
 - Satu akun psikolog untuk login ke `/login`.
 
 ## 1. Buat project
@@ -61,7 +61,7 @@ SUPABASE_SERVICE_ROLE_KEY=sb_secret_atau_key_service_role_anda
 
 Jangan gunakan tanda kutip kecuali nilainya memang memuat spasi. Simpan file. `.env.local` tidak boleh di-commit ke GitHub.
 
-## 4. Jalankan empat database migration
+## 4. Jalankan database migration
 
 1. Di dashboard Supabase, pilih **SQL Editor** pada navigasi kiri.
 2. Klik **New query**.
@@ -77,6 +77,13 @@ Jangan gunakan tanda kutip kecuali nilainya memang memuat spasi. Simpan file. `.
    2. `20261206000002_booking_functions.sql`
    3. `20261206000003_row_level_security.sql`
    4. `20261206000004_default_configuration.sql`
+   5. `20261206000005_manual_whatsapp_payment.sql`
+   6. `20261207000006_consultation_requests.sql`
+   7. `20261213000007_intake_v2_and_pricing.sql`
+
+Kalau database Anda sudah pernah menjalankan file 1 sampai 6, cukup jalankan **file 7 saja**. File 7 berisi
+harga per jam, pertanyaan keluhan dan data diri yang baru dari Bu Agnes, aturan layanan pernikahan maksimal 2 tahun,
+dan fungsi `keep_alive` untuk mencegah project Supabase Free dijeda.
 
 Untuk setiap file:
 
