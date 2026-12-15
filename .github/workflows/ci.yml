@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main, feat/*]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # No lockfile is committed yet, so use `npm install`. Switch back to
+      # `npm ci` + `cache: npm` once package-lock.json is committed.
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+        env:
+          # Dummy env vars for build (actual values needed for deployment)
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsYWNlaG9sZGVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE2MDAwMDAwMDAsImV4cCI6MTYwMDAwMDAwMH0.placeholder
+          SUPABASE_SERVICE_ROLE_KEY: placeholder
+          MIDTRANS_SERVER_KEY: placeholder
+          NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: placeholder
+          MIDTRANS_IS_PRODUCTION: "false"
+          RESEND_API_KEY: placeholder
+          EMAIL_FROM: placeholder@example.com
+          CRON_SECRET: placeholder
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nextjs-build
+          path: .next/
+          retention-days: 1
+
+  database:
+    # Applies every migration to a fresh local Supabase Postgres and runs the
+    # smoke test (fake data, rolled back).
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local database and apply migrations
+        run: supabase db start
+
+      - name: Smoke test
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/tests/smoke.sql
