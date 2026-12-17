@@ -3,7 +3,10 @@ import { render } from "react-email";
 
 import { BookingConfirmationEmail } from "./templates/booking-confirmation";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+function getResendClient(): Resend | null {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  return apiKey ? new Resend(apiKey) : null;
+}
 
 interface SendBookingConfirmationParams {
   to: string;
@@ -26,6 +29,11 @@ interface SendBookingConfirmationParams {
 export async function sendBookingConfirmationEmail(
   params: SendBookingConfirmationParams,
 ): Promise<{ id: string } | { error: string }> {
+  const resend = getResendClient();
+  if (!resend) {
+    return { error: "RESEND_API_KEY belum dikonfigurasi; email tidak dikirim." };
+  }
+
   const html = await render(
     <BookingConfirmationEmail
       clientName={params.clientName}
