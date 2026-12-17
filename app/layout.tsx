@@ -21,6 +21,21 @@ const playfair = Playfair_Display({
 
 const fullName = `${siteConfig.psychologistName}, ${siteConfig.psychologistTitle}`;
 
+/**
+ * Vercel environment variables are plain strings. Accept both the preferred
+ * absolute URL and a hostname pasted without the protocol.
+ */
+function getMetadataBase(): URL {
+  const raw = process.env.NEXT_PUBLIC_APP_URL?.trim() || "http://localhost:3000";
+  const absolute = /^[a-z][a-z\d+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`;
+
+  try {
+    return new URL(absolute);
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
+
 export const metadata: Metadata = {
   title: {
     default: `${siteConfig.psychologistName}, Psikolog | Konseling Online & Offline`,
@@ -31,7 +46,7 @@ export const metadata: Metadata = {
   keywords: ["psikolog", "konseling", "konseling online", "konseling offline", "kesehatan mental", siteConfig.psychologistName],
   authors: [{ name: fullName }],
   creator: fullName,
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: getMetadataBase(),
   alternates: { canonical: "/" },
   openGraph: {
     title: `${siteConfig.psychologistName}, Psikolog | Konseling Online & Offline`,
