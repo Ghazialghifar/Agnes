@@ -18,7 +18,7 @@ import {
   type CatalogService,
 } from "@/lib/services/catalog";
 import { MARRIAGE_SERVICE_NOTE } from "@/lib/content/focus-areas";
-import { siteConfig, whatsappLink } from "@/config/site";
+import { whatsappLink } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
