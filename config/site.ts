@@ -20,9 +20,9 @@ export const siteConfig = {
   intro: "",
   education: [] as string[],
   experience: [] as string[],
-  approach: "",
+  approach: "Proses konseling menggunakan pendekatan Cognitive Behavioral Therapy (CBT) sesuai kondisi, kebutuhan, dan hasil asesmen awal.",
   /** Portrait served from /public. Replace the file to change the photo. */
-  photoUrl: "/images/bu-agnes.jpg",
+  photoUrl: "/images/profile-psikolog.jpg",
   /** CSS object-position that keeps the psychologist in frame when the photo is cropped. */
   photoPosition: "47% 62%",
   instagramHandle: "agnira_",
