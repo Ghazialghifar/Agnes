@@ -29,12 +29,9 @@ export function PsychologistPhoto({ className, priority }: { className?: string;
         unoptimized={remote}
         priority={priority}
         sizes="(min-width: 768px) 40vw, 92vw"
+        quality={90}
         className="object-cover"
-        style={{
-          objectPosition: siteConfig.photoPosition,
-          transform: "scale(1.25)",
-          transformOrigin: siteConfig.photoPosition,
-        }}
+        style={{ objectPosition: siteConfig.photoPosition }}
       />
       {/* Soft blush wash at the bottom so the dark photo sits well on the pastel page. */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-peach-200/40 to-transparent" />
